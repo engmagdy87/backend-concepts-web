@@ -1,6 +1,6 @@
 # backend-concepts-web — plan
 
-A React shop frontend for the [backend-concepts](../../backend-concepts) API. Built one chapter at a time, like the backend: each chapter is a small plan, built step by step, reviewed, then tagged `chapter-<topic>`.
+**Nimble**: a React shop frontend for the [backend-concepts](../../backend-concepts) API. Built one chapter at a time, like the backend: each chapter is a small plan, built step by step, reviewed, then tagged `chapter-<topic>`.
 
 ## Decisions (2026-12-01)
 
@@ -105,6 +105,7 @@ Code is grouped by **feature**, not by file type: everything about the cart live
 1. ✅ (2026-12-01) Vite React TS template, port 3000, strict TS, path alias `@/`. Versions: Vite 8, React 19.3, TypeScript 7 (the new native compiler), Yarn 4.19 (4.12 couldn't install TypeScript 7), Node 22. The template ships **oxlint** (a fast Rust linter) instead of ESLint.
 2. ✅ (2026-12-01) Tailwind 4 (Vite plugin) with the Citrus Atelier tokens (see Design); oxlint kept for linting; Prettier for formatting, with `prettier-plugin-tailwindcss` sorting classes (`yarn format`, `yarn format:check`).
 3. ✅ (2026-12-02) API URL per Vite mode, both files committed (public values): `.env.development` → `http://localhost:3040` (`yarn dev`), `.env.production` → `https://backend-concepts-production.up.railway.app` (`yarn build` / `yarn preview`). Typed in `src/env.d.ts`, read and checked once in `src/lib/config.ts` (`API_URL`). Personal overrides: `.env.development.local` (git-ignored). No `.env.example` needed.
+   3b. ✅ (2026-12-02) Brand: name **Nimble**; logo symbol from ChatGPT (`brand/`), `Logo` component, favicon set (`favicon.svg` with dark mode, `favicon.ico`, `apple-touch-icon.png`, manifest icons + `site.webmanifest`, rebuilt by `yarn icons`), Poppins self-hosted. Checked: icons at 16/32/180/512 px, all files served (200), logo on cream and plum, no console errors.
 4. Responsive app shell: header (logo, links, cart badge placeholder, mobile menu), centred content container, 404 page.
 5. GitHub remote (you create it or OK `gh repo create`), CI: install, type-check, lint, build.
 

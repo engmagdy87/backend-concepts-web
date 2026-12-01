@@ -12,4 +12,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Tailwind CSS 4 with the Citrus Atelier colors as theme tokens (`bg-primary`, `bg-page`, `text-ink`, `text-muted`, `border-line`, …); cream page, ink text at 16px, plum headings, plum keyboard focus ring, hand cursor on buttons
 - Prettier (with Tailwind class sorting): `yarn format`, `yarn format:check`; oxlint for linting (`yarn lint`)
 - API address per mode: `yarn dev` calls `http://localhost:3040`, builds call `https://backend-concepts-production.up.railway.app` (`.env.development` / `.env.production`), read through `API_URL` in `src/lib/config.ts`, which stops the app if it's missing or not a URL
+- Brand: the shop is called **Nimble**. Logo symbol (shopping bag + tangerine bolt) as a `Logo` component (inline SVG + the name as real text; `tone="light"` / `"dark"`), source SVGs in `brand/`
+- Icons: `favicon.svg` (switches to a cream bag in dark mode), `favicon.ico` (16/32/48), `apple-touch-icon.png` (180), web manifest icons (192, 512, maskable 512) and `site.webmanifest`; `yarn icons` rebuilds the PNG/ICO files from `brand/` with sharp
+- Poppins (400/500/600/700, latin) as the app font, self-hosted with `@fontsource/poppins`
+- Page title "Nimble", description and `theme-color`
 - Temporary palette check page (buttons, badges, product card, messages, input) showing which API is used

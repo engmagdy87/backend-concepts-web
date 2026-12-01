@@ -33,4 +33,5 @@ Follow the shared workflow guide: https://github.com/engmagdy87/backend-concepts
 - API: `http://localhost:3040` in `yarn dev` (`.env.development`), https://backend-concepts-production.up.railway.app in builds (`.env.production`). Read it only via `API_URL` from `@/lib/config`.
 - Dev server: `http://localhost:3000` (`strictPort`; in the backend's `CORS_ORIGIN` and local `FRONTEND_URL`).
 - Stripe returns to `/checkout/success?session_id=…` and `/checkout/cancel`: these paths must stay exactly so.
+- Brand: **Nimble**. Logo = `Logo` component (`tone` for light/dark); icon sources in `brand/`, rebuilt with `yarn icons`. Font: Poppins (`@fontsource`).
 - Colors: Citrus Atelier tokens in `src/index.css`; contrast rules in `docs/PLAN.md` → Design.

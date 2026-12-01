@@ -28,16 +28,21 @@ These files are committed on purpose: anything starting with `VITE_` is built in
 
 The backend's `CORS_ORIGIN` (local and production) allows `http://localhost:3000`, which is why the dev server uses port 3000 and refuses to start on another port (`strictPort`).
 
-| Script              | What it does                                                  |
-| ------------------- | ------------------------------------------------------------- |
-| `yarn dev`          | Dev server with instant reload on port 3000                   |
-| `yarn typecheck`    | Type-check with TypeScript (strict)                           |
-| `yarn lint`         | Lint with oxlint                                              |
-| `yarn format`       | Format every file with Prettier (also sorts Tailwind classes) |
-| `yarn format:check` | Only check formatting, change nothing (for CI)                |
-| `yarn build`        | Type-check, then build static files into `dist/`              |
-| `yarn preview`      | Serve the built `dist/` on port 3000                          |
+| Script              | What it does                                                     |
+| ------------------- | ---------------------------------------------------------------- |
+| `yarn dev`          | Dev server with instant reload on port 3000                      |
+| `yarn typecheck`    | Type-check with TypeScript (strict)                              |
+| `yarn lint`         | Lint with oxlint                                                 |
+| `yarn format`       | Format every file with Prettier (also sorts Tailwind classes)    |
+| `yarn format:check` | Only check formatting, change nothing (for CI)                   |
+| `yarn build`        | Type-check, then build static files into `dist/`                 |
+| `yarn icons`        | Rebuild the PNG/ICO icons in `public/` from the SVGs in `brand/` |
+| `yarn preview`      | Serve the built `dist/` on port 3000                             |
 
 Styling is Tailwind CSS 4. The colors are theme tokens in `src/index.css` (`bg-primary`, `bg-page`, `text-ink`, `text-muted`, `border-line`, …); see [Design](docs/PLAN.md#design-citrus-atelier-palette) for which pairs are allowed.
+
+### Brand
+
+The shop is **Nimble**. The logo is the `Logo` component (`src/components/Logo.tsx`): an inline SVG bag with a tangerine bolt plus the name in Poppins; `tone="dark"` for plum or dark backgrounds. Source SVGs and what each one is for: [`brand/`](brand/README.md). After changing them, run `yarn icons` to rebuild the favicon, iPhone and manifest icons in `public/`.
 
 Imports from `src` use the `@/` alias: `import App from '@/App.tsx'`.

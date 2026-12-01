@@ -7,6 +7,8 @@
  * never accent or highlight as text color.
  */
 @theme {
+  --font-sans: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+
   --color-primary: #45233f; /* deep plum: nav, headings, primary buttons */
   --color-accent: #f26a3d; /* tangerine: promos, calls to action (backgrounds/icons) */
   --color-highlight: #f4d35e; /* lemon: small badges, always with ink text */

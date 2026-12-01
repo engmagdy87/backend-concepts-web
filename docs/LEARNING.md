@@ -2,6 +2,16 @@
 
 Notes on frontend concepts practiced in this repo. Newest entries first. Skip chores.
 
+## 2026-12-02 — Logo, favicons and fonts
+
+- Keep the logo as **SVG + real text**: an SVG stays sharp at any size and can take its color from CSS (`currentColor`); the name as text is readable by screen readers and search engines, and an AI-drawn word often has spelling errors.
+- One favicon isn't enough: `favicon.svg` for modern browsers (it can even switch colors with `prefers-color-scheme`), `favicon.ico` for Safari and old browsers, `apple-touch-icon.png` (iPhone home screen, can't be transparent: iOS fills it black), and 192/512 PNGs in the web manifest (Android, installable app). PNG, not WebP: that's what these places reliably support.
+- A **maskable** icon keeps the symbol inside the middle 80%, because Android cuts icons into circles or rounded squares.
+- Check icons at their real size: at 16 px the bolt is only a few pixels, so the tile uses a bigger symbol.
+- Self-host fonts (`@fontsource`) instead of loading Google Fonts: one less server to wait for, and visitors' IPs aren't sent to Google. Load only the weights and character set you use.
+- Aligning an icon with text: crop the SVG `viewBox` to the drawing (empty space inside the canvas looks like uneven padding), size it in `em` so it follows the font size, and center it on the **letters**, not the line box. Words without descenders ("Nimble") sit higher than the box's middle, so a tiny nudge (`-top-[0.04em]`) fixes it: optical centering.
+- Two Tailwind classes for the same property (`text-primary text-page`) don't override each other by order in `className`; the CSS file decides. Give a component a prop (`tone`) instead.
+
 ## 2026-12-02 — Settings per environment in a frontend
 
 - A browser app has no secret place: everything in the bundle can be read in DevTools. Vite only exposes variables starting with `VITE_`, and those are **public by design**. Secrets (API keys, Stripe secret key) stay on the backend.
