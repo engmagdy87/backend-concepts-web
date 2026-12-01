@@ -1,8 +1,58 @@
+// Temporary palette check (chapter 0, step 2). Replaced by the app shell in step 4.
 function App() {
   return (
-    <main>
-      <h1>backend-concepts shop</h1>
-      <p>Frontend setup works.</p>
+    <main className="mx-auto max-w-5xl space-y-8 p-4 sm:p-8">
+      <header className="space-y-2">
+        <h1 className="text-3xl font-bold">backend-concepts shop</h1>
+        <p className="text-muted">Citrus Atelier palette check: every pair here passes WCAG AA.</p>
+      </header>
+
+      <section className="flex flex-wrap items-center gap-3">
+        <button className="min-h-11 rounded-lg bg-primary px-5 font-semibold text-white transition-colors hover:bg-accent hover:text-ink">
+          Primary button
+        </button>
+        <button className="min-h-11 rounded-lg bg-accent px-5 font-semibold text-ink transition-colors hover:bg-primary hover:text-white">
+          Call to action
+        </button>
+        <button className="min-h-11 rounded-lg border border-muted bg-surface px-5 font-semibold text-primary hover:bg-page">
+          Secondary
+        </button>
+      </section>
+
+      <section className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <article className="space-y-3 rounded-xl border border-line bg-surface p-4">
+          <div className="flex gap-2">
+            <span className="rounded-full bg-highlight px-2 py-0.5 text-xs font-semibold text-ink">
+              New
+            </span>
+            <span className="rounded-full bg-danger px-2 py-0.5 text-xs font-semibold text-white">
+              Sale
+            </span>
+          </div>
+          <div className="aspect-square rounded-lg bg-page" />
+          <h2 className="font-semibold">Product card</h2>
+          <p className="text-sm text-muted">Secondary text in muted mauve.</p>
+          <p className="text-lg font-bold text-ink">$19.99</p>
+        </article>
+
+        <article className="space-y-3 rounded-xl border border-line bg-surface p-4">
+          <h2 className="font-semibold">Messages</h2>
+          <p className="text-success">Payment received.</p>
+          <p className="text-danger">Invalid email or password.</p>
+        </article>
+
+        <form className="space-y-2 rounded-xl border border-line bg-surface p-4">
+          <label htmlFor="email" className="block font-semibold">
+            Email
+          </label>
+          <input
+            id="email"
+            type="email"
+            placeholder="you@example.com"
+            className="min-h-11 w-full rounded-lg border border-muted bg-surface px-3 placeholder:text-muted"
+          />
+        </form>
+      </section>
     </main>
   )
 }

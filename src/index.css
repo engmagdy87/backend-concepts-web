@@ -1,1 +1,49 @@
-/* Tailwind and the Citrus Atelier theme come in chapter 0, step 2. */
+@import 'tailwindcss';
+
+/*
+ * Citrus Atelier palette (docs/PLAN.md → Design).
+ * Each --color-* becomes Tailwind classes: bg-primary, text-ink, border-line, ...
+ * Contrast rules: white text only on primary/danger; text on accent or highlight is ink;
+ * never accent or highlight as text color.
+ */
+@theme {
+  --color-primary: #45233f; /* deep plum: nav, headings, primary buttons */
+  --color-accent: #f26a3d; /* tangerine: promos, calls to action (backgrounds/icons) */
+  --color-highlight: #f4d35e; /* lemon: small badges, always with ink text */
+  --color-page: #fff9f1; /* warm cream: page background */
+  --color-surface: #ffffff; /* cards */
+  --color-ink: #25232a; /* body text */
+  --color-muted: #756b78; /* secondary text, form input borders */
+  --color-line: #eadfd8; /* decorative borders, dividers */
+  --color-success: #3d8062;
+  --color-danger: #c83e5b; /* sale, errors */
+}
+
+@layer base {
+  html {
+    @apply bg-page text-ink antialiased;
+    /* 16px body text: readable, and stops iOS from zooming into inputs */
+    font-size: 100%;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply text-primary;
+  }
+
+  /* Tailwind 4 resets buttons to the default arrow cursor; show the hand instead */
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']) {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  /* Keyboard focus: plum ring with a gap (12.8:1 on cream, 13.4:1 on white) */
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-primary;
+  }
+}

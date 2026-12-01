@@ -4,6 +4,7 @@ React shop frontend for the [backend-concepts](https://github.com/engmagdy87/bac
 
 - **Backend:** [backend-concepts](https://github.com/engmagdy87/backend-concepts) — the Express + TypeScript API this app uses (live docs: [/docs](https://backend-concepts-production.up.railway.app/docs))
 - [Plan](docs/PLAN.md) — stack, design, chapters
+- [Changelog](CHANGELOG.md) · [Learning log](docs/LEARNING.md) · [Workflow](https://github.com/engmagdy87/backend-concepts/blob/main/docs/WORKFLOW.md) (shared with the backend)
 
 ## Setup
 
@@ -16,12 +17,16 @@ yarn dev        # http://localhost:3000
 
 The backend should run on `http://localhost:3040`. Its `CORS_ORIGIN` already allows `http://localhost:3000`, which is why the dev server uses port 3000 and refuses to start on another port (`strictPort`).
 
-| Script | What it does |
-| --- | --- |
-| `yarn dev` | Dev server with instant reload on port 3000 |
-| `yarn typecheck` | Type-check with TypeScript (strict) |
-| `yarn lint` | Lint with oxlint |
-| `yarn build` | Type-check, then build static files into `dist/` |
-| `yarn preview` | Serve the built `dist/` on port 3000 |
+| Script              | What it does                                                  |
+| ------------------- | ------------------------------------------------------------- |
+| `yarn dev`          | Dev server with instant reload on port 3000                   |
+| `yarn typecheck`    | Type-check with TypeScript (strict)                           |
+| `yarn lint`         | Lint with oxlint                                              |
+| `yarn format`       | Format every file with Prettier (also sorts Tailwind classes) |
+| `yarn format:check` | Only check formatting, change nothing (for CI)                |
+| `yarn build`        | Type-check, then build static files into `dist/`              |
+| `yarn preview`      | Serve the built `dist/` on port 3000                          |
+
+Styling is Tailwind CSS 4. The colors are theme tokens in `src/index.css` (`bg-primary`, `bg-page`, `text-ink`, `text-muted`, `border-line`, …); see [Design](docs/PLAN.md#design-citrus-atelier-palette) for which pairs are allowed.
 
 Imports from `src` use the `@/` alias: `import App from '@/App.tsx'`.
