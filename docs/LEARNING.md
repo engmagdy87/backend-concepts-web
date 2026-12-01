@@ -2,6 +2,14 @@
 
 Notes on frontend concepts practiced in this repo. Newest entries first. Skip chores.
 
+## 2026-12-02 — CI for a frontend
+
+- Same idea as the backend's CI: a fresh machine checks every push, so "works on my laptop" problems (a file not committed, a lock file out of date) show up as a red ❌ before a host or a teammate sees them.
+- A frontend adds two checks: **format** (`prettier --check`: fails instead of rewriting) and **lint** (oxlint), so style and common mistakes never reach review.
+- The build runs in production mode, so CI also proves the bundle builds with `.env.production` (the live API address).
+- The audit looks only at production packages: for a frontend those are the ones shipped to every visitor's browser; dev tools like `sharp` never leave the build machine.
+- Try it before pushing: clone the repo into an empty folder and run the same commands. That's how a missing file gets caught locally.
+
 ## 2026-12-02 — Dark theme
 
 - Name colors by **role**, not by look (`page`, `ink`, `primary`, not `cream`, `black`, `plum`). Then a dark theme is just new values for the same names (CSS variables under `.dark`), and no page needs `dark:` classes.

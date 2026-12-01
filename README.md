@@ -15,6 +15,10 @@ yarn install
 yarn dev        # http://localhost:3000
 ```
 
+### CI
+
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on every push to `main` and every pull request: Node from `.nvmrc`, Yarn 4 via corepack, `yarn install --immutable`, `format:check`, `lint`, `typecheck`, `build`, and `yarn npm audit` (packages that reach the browser, high/critical only). Results are on the repo's **Actions** tab and as ✅ / ❌ next to each commit. Run the same scripts locally before pushing.
+
 ### Which API the app calls
 
 | Command                      | Vite mode   | `VITE_API_URL` (file)                                                    |
