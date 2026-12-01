@@ -1,0 +1,36 @@
+# backend-concepts-web
+
+React + Vite + TypeScript shop frontend for the [backend-concepts](https://github.com/engmagdy87/backend-concepts) API. A learning project, built chapter by chapter: explain in plain language, keep things simple, label advanced topics "later".
+
+## Rules
+
+Follow the shared workflow guide: https://github.com/engmagdy87/backend-concepts/blob/main/docs/WORKFLOW.md (local copy: `../backend-concepts/docs/WORKFLOW.md`). In short:
+
+- **Never commit before the user has reviewed the change.** Leave it uncommitted, summarize it, wait for "commit". **Push is a separate OK.** "Go" starts a step; it isn't a commit OK.
+- One step at a time on `main`. Check each step: `yarn typecheck`, `yarn lint`, `yarn format:check`, `yarn build`, and run the app in a browser (360 / 768 / 1280 px).
+- Commit messages: one clear line, what and why.
+- Docs go in the same commit as the feature: `CHANGELOG.md` (`[Unreleased]`), `docs/LEARNING.md` (newest first, skip chores), `README.md`, and the plan (`docs/PLAN.md`: mark steps `✅ (date)` with what was checked).
+- Read `HANDOFF.md` first when it exists; write it when the user asks for a handoff.
+- Change only this repo. A backend change is written as a short request for the backend agent.
+
+## Chapter tags
+
+`chapter-<name>`, once per finished chapter, on the commit that finishes it (annotated tag + GitHub Release; see the workflow guide). Never `v1.0.0`, never move an old tag. Chapters (from `docs/PLAN.md`):
+
+| Chapter              | Tag                  | Status      |
+| -------------------- | -------------------- | ----------- |
+| 0. Setup             | `chapter-setup`      | In progress |
+| 1. API client        | `chapter-api-client` | —           |
+| 2. Catalog           | `chapter-catalog`    | —           |
+| 3. Auth              | `chapter-auth`       | —           |
+| 4. Cart              | `chapter-cart`       | —           |
+| 5. Checkout + orders | `chapter-checkout`   | —           |
+| 6. Live updates      | `chapter-realtime`   | —           |
+| 7. Deploy            | `chapter-deploy`     | —           |
+
+## Facts
+
+- API: `http://localhost:3040` in `yarn dev` (`.env.development`), https://backend-concepts-production.up.railway.app in builds (`.env.production`). Read it only via `API_URL` from `@/lib/config`.
+- Dev server: `http://localhost:3000` (`strictPort`; in the backend's `CORS_ORIGIN` and local `FRONTEND_URL`).
+- Stripe returns to `/checkout/success?session_id=…` and `/checkout/cancel`: these paths must stay exactly so.
+- Colors: Citrus Atelier tokens in `src/index.css`; contrast rules in `docs/PLAN.md` → Design.
