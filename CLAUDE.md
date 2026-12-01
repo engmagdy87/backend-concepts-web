@@ -34,4 +34,5 @@ Follow the shared workflow guide: https://github.com/engmagdy87/backend-concepts
 - Dev server: `http://localhost:3000` (`strictPort`; in the backend's `CORS_ORIGIN` and local `FRONTEND_URL`).
 - Stripe returns to `/checkout/success?session_id=…` and `/checkout/cancel`: these paths must stay exactly so.
 - Brand: **Nimble**. Logo = `Logo` component (`tone` for light/dark); icon sources in `brand/`, rebuilt with `yarn icons`. Font: Poppins (`@fontsource`).
+- Light + dark theme: never hard-code `text-white` / `text-ink` on a colored background; use `text-on-primary`, `text-on-accent`, `text-on-danger`. Check new color pairs in both themes (`/styleguide` + the theme switch).
 - Colors: Citrus Atelier tokens in `src/index.css`; contrast rules in `docs/PLAN.md` → Design.

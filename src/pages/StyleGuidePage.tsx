@@ -15,17 +15,20 @@ export function StyleGuidePage() {
           </span>
         </div>
         <h1 className="text-3xl font-bold">Style guide</h1>
-        <p className="text-muted">Citrus Atelier palette check: every pair here passes WCAG AA.</p>
+        <p className="text-muted">
+          Citrus Atelier palette check: every pair here passes WCAG AA, in light and dark (switch in
+          the header).
+        </p>
         <p className="text-sm text-muted">
           API: <code>{API_URL}</code>
         </p>
       </header>
 
       <section className="flex flex-wrap items-center gap-3">
-        <button className="min-h-11 rounded-lg bg-primary px-5 font-semibold text-white transition-colors hover:bg-accent hover:text-ink">
+        <button className="min-h-11 rounded-lg bg-primary px-5 font-semibold text-on-primary transition-colors hover:bg-accent hover:text-on-accent">
           Primary button
         </button>
-        <button className="min-h-11 rounded-lg bg-accent px-5 font-semibold text-ink transition-colors hover:bg-primary hover:text-white">
+        <button className="min-h-11 rounded-lg bg-accent px-5 font-semibold text-on-accent transition-colors hover:bg-primary hover:text-on-primary">
           Call to action
         </button>
         <button className="min-h-11 rounded-lg border border-muted bg-surface px-5 font-semibold text-primary hover:bg-page">
@@ -36,10 +39,10 @@ export function StyleGuidePage() {
       <section className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <article className="space-y-3 rounded-xl border border-line bg-surface p-4">
           <div className="flex gap-2">
-            <span className="rounded-full bg-highlight px-2 py-0.5 text-xs font-semibold text-ink">
+            <span className="rounded-full bg-highlight px-2 py-0.5 text-xs font-semibold text-on-accent">
               New
             </span>
-            <span className="rounded-full bg-danger px-2 py-0.5 text-xs font-semibold text-white">
+            <span className="rounded-full bg-danger px-2 py-0.5 text-xs font-semibold text-on-danger">
               Sale
             </span>
           </div>

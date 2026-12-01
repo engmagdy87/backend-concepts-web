@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react'
 import { NavLink } from 'react-router'
 import { Logo } from '@/components/Logo'
 import { mainLinks, navLinkClass } from '@/components/nav'
+import { ThemeSwitcher } from '@/components/ThemeSwitcher'
 
 type MobileMenuProps = {
   open: boolean
@@ -35,7 +36,7 @@ export function MobileMenu({ open, onClose }: MobileMenuProps) {
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose()
       }}
-      className="fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-80 max-w-[85vw] bg-surface p-0 text-ink shadow-xl transition-transform duration-200 backdrop:bg-ink/40 motion-reduce:transition-none starting:open:translate-x-full"
+      className="fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-80 max-w-[85vw] bg-surface p-0 text-ink shadow-xl transition-transform duration-200 backdrop:bg-black/50 motion-reduce:transition-none starting:open:translate-x-full"
     >
       <div className="flex h-full flex-col p-4">
         <div className="flex items-center justify-between">
@@ -64,10 +65,16 @@ export function MobileMenu({ open, onClose }: MobileMenuProps) {
           ))}
         </nav>
 
-        <div className="mt-auto border-t border-line pt-4">
+        <div className="mt-auto space-y-4 border-t border-line pt-4">
           <NavLink to="/login" className={navLinkClass} onClick={onClose}>
             Log in
           </NavLink>
+          <div className="space-y-2">
+            <p className="px-3 text-sm text-muted">Theme</p>
+            <div className="flex [&>div]:w-full">
+              <ThemeSwitcher withLabels />
+            </div>
+          </div>
         </div>
       </div>
     </dialog>

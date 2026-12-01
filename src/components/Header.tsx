@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Link, NavLink } from 'react-router'
 import { Logo } from '@/components/Logo'
 import { MobileMenu } from '@/components/MobileMenu'
+import { ThemeSwitcher } from '@/components/ThemeSwitcher'
 import { mainLinks, navLinkClass } from '@/components/nav'
 
 /** Until the cart chapter, the badge count is a placeholder. */
@@ -29,7 +30,8 @@ export function Header() {
 
         <div className="ml-auto flex items-center gap-1">
           {/* The wrapper decides visibility, so it can't clash with the link's own display class */}
-          <div className="hidden lg:block">
+          <div className="hidden items-center gap-2 lg:flex">
+            <ThemeSwitcher />
             <NavLink to="/login" className={navLinkClass}>
               Log in
             </NavLink>
@@ -42,7 +44,7 @@ export function Header() {
           >
             <ShoppingCart className="size-6" aria-hidden="true" />
             {cartCount > 0 && (
-              <span className="absolute top-1 right-0.5 min-w-5 rounded-full bg-accent px-1 text-center text-xs leading-5 font-semibold text-ink">
+              <span className="absolute top-1 right-0.5 min-w-5 rounded-full bg-accent px-1 text-center text-xs leading-5 font-semibold text-on-accent">
                 {cartCount}
               </span>
             )}

@@ -20,4 +20,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Mobile menu below 1024 px: a slide-in panel on the native `<dialog>` (focus stays inside, Esc / backdrop tap / link tap closes it, focus returns to the menu button, page scroll locked)
 - Current page link: plum, semibold, tangerine underline (`aria-current="page"`)
 - 404 page for unknown addresses; placeholder pages for Shop, Log in, Cart and My orders saying which chapter builds them; page titles per route (`Shop · Nimble`)
+- Dark theme: follows the device by default; a Light / Dark / System switch in the header (from 1024 px) and the mobile menu, remembered on the device. Applied before the page draws (no white flash); the browser bar color follows it
+- Text-on-color tokens `on-primary`, `on-accent`, `on-danger`, so buttons and badges stay readable in both themes
 - Style guide page at `/styleguide` (development only) with the palette, buttons, badges, card, messages and input

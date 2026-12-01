@@ -1,17 +1,24 @@
 @import 'tailwindcss';
 
+/* `dark:` utilities follow the .dark class on <html> (set by src/lib/theme.ts), not only the OS */
+@custom-variant dark (&:where(.dark, .dark *));
+
 /*
  * Citrus Atelier palette (docs/PLAN.md → Design).
  * Each --color-* becomes Tailwind classes: bg-primary, text-ink, border-line, ...
- * Contrast rules: white text only on primary/danger; text on accent or highlight is ink;
- * never accent or highlight as text color.
+ * Tokens are named by role, so the dark theme only swaps their values (see .dark below).
+ * Text ON a colored background uses the matching on-* token (text-on-primary on bg-primary,
+ * text-on-accent on bg-accent or bg-highlight, text-on-danger on bg-danger), never white/ink.
+ * Never accent or highlight as small text color.
  */
 @theme {
   --font-sans: 'Poppins', ui-sans-serif, system-ui, sans-serif;
 
   --color-primary: #45233f; /* deep plum: nav, headings, primary buttons */
+  --color-on-primary: #ffffff; /* text on primary */
   --color-accent: #f26a3d; /* tangerine: promos, calls to action (backgrounds/icons) */
-  --color-highlight: #f4d35e; /* lemon: small badges, always with ink text */
+  --color-on-accent: #25232a; /* text on accent and highlight */
+  --color-highlight: #f4d35e; /* lemon: small badges */
   --color-page: #fff9f1; /* warm cream: page background */
   --color-surface: #ffffff; /* cards */
   --color-ink: #25232a; /* body text */
@@ -19,11 +26,29 @@
   --color-line: #eadfd8; /* decorative borders, dividers */
   --color-success: #3d8062;
   --color-danger: #c83e5b; /* sale, errors */
+  --color-on-danger: #ffffff; /* text on danger */
+}
+
+/* Dark theme: same roles, new values. Contrast checked (docs/PLAN.md → Design → Dark). */
+.dark {
+  color-scheme: dark; /* native scrollbars and form controls go dark too */
+  --color-primary: #e7c3de; /* light plum */
+  --color-on-primary: #2a1626;
+  --color-on-accent: #2a1626;
+  --color-page: #1c1720;
+  --color-surface: #26202b;
+  --color-ink: #f4ede6;
+  --color-muted: #b4a9b7;
+  --color-line: #3b3341;
+  --color-success: #6fc59b;
+  --color-danger: #f2819a;
+  --color-on-danger: #2a1626;
 }
 
 @layer base {
   html {
     @apply bg-page text-ink antialiased;
+    color-scheme: light;
     /* 16px body text: readable, and stops iOS from zooming into inputs */
     font-size: 100%;
   }
@@ -44,20 +69,18 @@
     cursor: not-allowed;
   }
 
-  /* Keyboard focus: plum ring with a gap (12.8:1 on cream, 13.4:1 on white) */
+  /* Keyboard focus: primary ring with a gap (12.8:1 on cream; 11.1:1 on the dark page) */
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-primary;
+  }
+
+  /* No page scrolling behind an open menu (the <dialog> in MobileMenu) */
+  html:has(dialog[open]) {
+    overflow: hidden;
   }
 }
 
 /* Page width + side padding, shared by header, main and footer */
 @utility page-container {
   @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
-}
-
-@layer base {
-  /* No page scrolling behind an open menu (the <dialog> in MobileMenu) */
-  html:has(dialog[open]) {
-    overflow: hidden;
-  }
 }

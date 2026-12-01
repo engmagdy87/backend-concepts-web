@@ -11,6 +11,19 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
+    <script>
+      // Apply the saved theme before the page draws (no flash). Same rules as src/lib/theme.ts.
+      try {
+        var theme = localStorage.getItem('nimble-theme')
+        var dark =
+          theme === 'dark' ||
+          (theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)
+        if (dark) {
+          document.documentElement.classList.add('dark')
+          document.querySelector('meta[name="theme-color"]').content = '#1c1720'
+        }
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

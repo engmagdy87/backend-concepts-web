@@ -2,6 +2,16 @@
 
 Notes on frontend concepts practiced in this repo. Newest entries first. Skip chores.
 
+## 2026-12-02 — Dark theme
+
+- Name colors by **role**, not by look (`page`, `ink`, `primary`, not `cream`, `black`, `plum`). Then a dark theme is just new values for the same names (CSS variables under `.dark`), and no page needs `dark:` classes.
+- Pairs that worked in light can fail in dark: `ink` becomes light, so light text on tangerine would be 2.6:1. Text on a colored background gets its own token (`on-primary`, `on-accent`, `on-danger`) that is right in both themes.
+- Dark isn't "invert": a very dark warm plum (`#1C1720`) instead of black, a lighter plum for headings and buttons, softer green and pink for messages. Check every pair again.
+- Three choices, not two: Light, Dark, **System** (follow the device, and keep following it when it changes at sunset: a `matchMedia` change listener).
+- The **flash of the wrong theme**: React starts after the page has drawn, so a saved "dark" would flash white first. A few lines of plain script in `index.html` set the class before anything draws.
+- One choice, two switches (header + mobile menu): keep it in a tiny store outside React and read it with `useSyncExternalStore`, so both always agree.
+- `color-scheme: dark` makes the browser's own parts (scrollbars, form controls) dark too.
+
 ## 2026-12-02 — App shell: routing, layout and an accessible mobile menu
 
 - A **router** maps addresses to components without reloading the page. One layout route (`<Layout>` with `<Outlet />`) wraps every page in the same header and footer; `path="*"` catches unknown addresses for the 404 page.

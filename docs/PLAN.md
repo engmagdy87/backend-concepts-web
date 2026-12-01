@@ -55,6 +55,28 @@ Contrast (WCAG AA: 4.5:1 for normal text, 3:1 for large text and UI parts), chec
 
 Primary button: plum background, white text; on hover tangerine background with ink text; visible focus ring in **plum** with a 2px gap (a tangerine ring is only 2.9:1 on cream, below the 3:1 a focus indicator needs).
 
+### Dark theme (2026-12-02)
+
+Follows the device by default; a **Light / Dark / System** switch (header from `lg`, mobile menu) overrides it and is remembered per device (`localStorage` key `nimble-theme`). `src/lib/theme.ts` puts `.dark` on `<html>`; a small script in `index.html` does the same before the page draws, so there's no white flash. The tokens keep their names; `.dark` in `src/index.css` swaps the values:
+
+| Token                           | Light     | Dark      | Dark contrast                     |
+| ------------------------------- | --------- | --------- | --------------------------------- |
+| `page`                          | `#FFF9F1` | `#1C1720` | —                                 |
+| `surface`                       | `#FFFFFF` | `#26202B` | —                                 |
+| `ink`                           | `#25232A` | `#F4EDE6` | 15.2 on page, 13.7 on surface     |
+| `muted`                         | `#756B78` | `#B4A9B7` | 7.8 / 7.0                         |
+| `primary`                       | `#45233F` | `#E7C3DE` | 11.1 / 10.0 (also the focus ring) |
+| `on-primary`                    | `#FFFFFF` | `#2A1626` | 10.7 on primary                   |
+| `accent`                        | `#F26A3D` | same      | 5.8 on page                       |
+| `on-accent` (also on highlight) | `#25232A` | `#2A1626` | 5.6 on accent, 12.0 on highlight  |
+| `highlight`                     | `#F4D35E` | same      | —                                 |
+| `success`                       | `#3D8062` | `#6FC59B` | 7.7 on surface                    |
+| `danger`                        | `#C83E5B` | `#F2819A` | 6.3 on surface                    |
+| `on-danger`                     | `#FFFFFF` | `#2A1626` | 6.8 on danger                     |
+| `line`                          | `#EADFD8` | `#3B3341` | decorative only                   |
+
+Rule: text on a colored background always uses its `on-*` token (`bg-primary text-on-primary`, `bg-accent text-on-accent`, `bg-highlight text-on-accent`, `bg-danger text-on-danger`), never `text-white` or `text-ink`: `ink` turns light in dark mode (2.6:1 on tangerine). The logo follows `primary` by itself; the favicon has its own dark version.
+
 ## Responsive
 
 **Mobile first:** plain Tailwind classes are the phone layout; `sm:` / `md:` / `lg:` add the bigger layouts on top. Default Tailwind breakpoints: `sm` 640px, `md` 768px, `lg` 1024px, `xl` 1280px.
@@ -108,6 +130,7 @@ Code is grouped by **feature**, not by file type: everything about the cart live
 3. ✅ (2026-12-02) API URL per Vite mode, both files committed (public values): `.env.development` → `http://localhost:3040` (`yarn dev`), `.env.production` → `https://backend-concepts-production.up.railway.app` (`yarn build` / `yarn preview`). Typed in `src/env.d.ts`, read and checked once in `src/lib/config.ts` (`API_URL`). Personal overrides: `.env.development.local` (git-ignored). No `.env.example` needed.
    3b. ✅ (2026-12-02) Brand: name **Nimble**; logo symbol from ChatGPT (`brand/`), `Logo` component, favicon set (`favicon.svg` with dark mode, `favicon.ico`, `apple-touch-icon.png`, manifest icons + `site.webmanifest`, rebuilt by `yarn icons`), Poppins self-hosted. Checked: icons at 16/32/180/512 px, all files served (200), logo on cream and plum, no console errors.
 4. ✅ (2026-12-02) Responsive app shell: React Router 8 (declarative), `Layout` with header (logo, Shop / My orders, Log in, cart badge placeholder), mobile menu on `<dialog>` below `lg`, `page-container` utility, footer, skip link, 404 page, placeholder pages, `/styleguide` (dev only). Checked at 320/360/768/1280 px: no sideways scroll, tap targets ≥ 44 px, menu opens with focus inside and closes on Esc / backdrop / link with focus back on the button, scroll locked while open, no console errors.
+   4b. ✅ (2026-12-02) Dark theme (see Design → Dark theme): `.dark` token values, `on-*` text tokens, `ThemeSwitcher` (Light / Dark / System) in the header and mobile menu, saved per device, no-flash script in `index.html`, browser bar color follows the theme. Checked in Chrome: device dark → dark; Light chosen + device dark → light, also after reload; saved Dark + device light → dark before React starts (no flash); System follows the device again; all three icons stay 20 px in the menu.
 5. GitHub remote (you create it or OK `gh repo create`), CI: install, type-check, lint, build.
 
 ### 1. API client — `chapter-api-client`
@@ -166,7 +189,7 @@ Code is grouped by **feature**, not by file type: everything about the cart live
 
 ## Later (on purpose)
 
-Admin area (products, image upload, users), PWA / installable app, tests (Vitest + Testing Library + MSW, then Playwright), refresh token in an HttpOnly cookie + CSRF, SSR / Next.js, accessibility audit, i18n, dark mode.
+Admin area (products, image upload, users), PWA / installable app, tests (Vitest + Testing Library + MSW, then Playwright), refresh token in an HttpOnly cookie + CSRF, SSR / Next.js, accessibility audit, i18n.
 
 ## Working rules
 
