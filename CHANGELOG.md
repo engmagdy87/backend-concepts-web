@@ -11,4 +11,5 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Vite 8 + React 19 + TypeScript 7 (strict) project; dev server on port 3000 (`strictPort`); `@/` import alias for `src/`; Node 22 and Yarn 4 pinned
 - Tailwind CSS 4 with the Citrus Atelier colors as theme tokens (`bg-primary`, `bg-page`, `text-ink`, `text-muted`, `border-line`, …); cream page, ink text at 16px, plum headings, plum keyboard focus ring, hand cursor on buttons
 - Prettier (with Tailwind class sorting): `yarn format`, `yarn format:check`; oxlint for linting (`yarn lint`)
-- Temporary palette check page (buttons, badges, product card, messages, input)
+- API address per mode: `yarn dev` calls `http://localhost:3040`, builds call `https://backend-concepts-production.up.railway.app` (`.env.development` / `.env.production`), read through `API_URL` in `src/lib/config.ts`, which stops the app if it's missing or not a URL
+- Temporary palette check page (buttons, badges, product card, messages, input) showing which API is used

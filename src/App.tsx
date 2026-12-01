@@ -1,10 +1,15 @@
 // Temporary palette check (chapter 0, step 2). Replaced by the app shell in step 4.
+import { API_URL } from '@/lib/config'
+
 function App() {
   return (
     <main className="mx-auto max-w-5xl space-y-8 p-4 sm:p-8">
       <header className="space-y-2">
         <h1 className="text-3xl font-bold">backend-concepts shop</h1>
         <p className="text-muted">Citrus Atelier palette check: every pair here passes WCAG AA.</p>
+        <p className="text-sm text-muted">
+          API: <code>{API_URL}</code>
+        </p>
       </header>
 
       <section className="flex flex-wrap items-center gap-3">

@@ -15,7 +15,18 @@ yarn install
 yarn dev        # http://localhost:3000
 ```
 
-The backend should run on `http://localhost:3040`. Its `CORS_ORIGIN` already allows `http://localhost:3000`, which is why the dev server uses port 3000 and refuses to start on another port (`strictPort`).
+### Which API the app calls
+
+| Command                      | Vite mode   | `VITE_API_URL` (file)                                                    |
+| ---------------------------- | ----------- | ------------------------------------------------------------------------ |
+| `yarn dev`                   | development | `http://localhost:3040` (`.env.development`) — run the backend locally   |
+| `yarn build`, `yarn preview` | production  | `https://backend-concepts-production.up.railway.app` (`.env.production`) |
+
+Code reads it through `API_URL` from `@/lib/config` (never `import.meta.env` directly); the app stops with a clear error if it's missing or not a URL. To point `yarn dev` somewhere else without touching the committed files, create `.env.development.local` (git-ignored) with your own `VITE_API_URL`.
+
+These files are committed on purpose: anything starting with `VITE_` is built into the browser code, so it must never be a secret.
+
+The backend's `CORS_ORIGIN` (local and production) allows `http://localhost:3000`, which is why the dev server uses port 3000 and refuses to start on another port (`strictPort`).
 
 | Script              | What it does                                                  |
 | ------------------- | ------------------------------------------------------------- |

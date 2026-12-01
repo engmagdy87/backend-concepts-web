@@ -104,7 +104,7 @@ Code is grouped by **feature**, not by file type: everything about the cart live
 
 1. ✅ (2026-12-01) Vite React TS template, port 3000, strict TS, path alias `@/`. Versions: Vite 8, React 19.3, TypeScript 7 (the new native compiler), Yarn 4.19 (4.12 couldn't install TypeScript 7), Node 22. The template ships **oxlint** (a fast Rust linter) instead of ESLint.
 2. ✅ (2026-12-01) Tailwind 4 (Vite plugin) with the Citrus Atelier tokens (see Design); oxlint kept for linting; Prettier for formatting, with `prettier-plugin-tailwindcss` sorting classes (`yarn format`, `yarn format:check`).
-3. `.env`: `VITE_API_URL=http://localhost:3040` (+ `.env.example`).
+3. ✅ (2026-12-02) API URL per Vite mode, both files committed (public values): `.env.development` → `http://localhost:3040` (`yarn dev`), `.env.production` → `https://backend-concepts-production.up.railway.app` (`yarn build` / `yarn preview`). Typed in `src/env.d.ts`, read and checked once in `src/lib/config.ts` (`API_URL`). Personal overrides: `.env.development.local` (git-ignored). No `.env.example` needed.
 4. Responsive app shell: header (logo, links, cart badge placeholder, mobile menu), centred content container, 404 page.
 5. GitHub remote (you create it or OK `gh repo create`), CI: install, type-check, lint, build.
 
@@ -139,10 +139,11 @@ Code is grouped by **feature**, not by file type: everything about the cart live
 
 ### 5. Checkout + orders — `chapter-checkout`
 
-1. **Backend change first** (in backend-concepts): Stripe should return the browser to the **frontend**, not the API. Add `FRONTEND_URL`; `success_url` = `${FRONTEND_URL}/checkout/success?session_id=…`, `cancel_url` = `${FRONTEND_URL}/checkout/cancel`. The API's `GET /checkout/success` stays and is called by the frontend page.
-2. "Pay" button → `POST /checkout` → `window.location = url`.
-3. `/checkout/success` page calls the API with `session_id` and shows paid / not paid (402) / unknown (404); refreshes the cart and orders.
-4. `/checkout/cancel` page; `/orders` page (newest first, with items).
+1. ✅ Backend change done by the backend agent (2026-12-02, uncommitted there at the time): `FRONTEND_URL` set → Stripe returns to `${FRONTEND_URL}/checkout/success?session_id=cs_…` and `${FRONTEND_URL}/checkout/cancel`; unset → back to the API as before. Local `FRONTEND_URL` = `http://localhost:3000`.
+2. "Pay" button → `POST /checkout` (Bearer token) → `201 { data: { orderId, url } }` → `window.location.href = url`. `400` "Cart is empty".
+3. `/checkout/success` (path must be exactly this): read `session_id` from the URL → `GET /checkout/success?session_id=…` (public, no token). `200 { data: { orderId } }` paid → refetch cart + orders; `402` not paid; `404` unknown session; `400` missing/bad id. Safe to call twice (React StrictMode runs effects twice in dev).
+4. `/checkout/cancel` (exact path): "Payment cancelled, your cart is unchanged". No API call.
+5. `/orders` page (newest first, with items).
 
 ### 6. Live updates — `chapter-realtime`
 
@@ -152,14 +153,14 @@ Code is grouped by **feature**, not by file type: everything about the cart live
 ### 7. Deploy — `chapter-deploy`
 
 1. Static host (Cloudflare Pages or Netlify, free); SPA fallback so `/products/5` loads on reload.
-2. `VITE_API_URL` = the Railway URL; add the frontend URL to the backend's `CORS_ORIGIN` and `FRONTEND_URL` in Railway.
+2. `VITE_API_URL` is already the Railway URL (`.env.production`); add the frontend URL to the backend's `CORS_ORIGIN` and `FRONTEND_URL` in Railway.
 
 ## Backend changes this needs
 
-| Change                                   | Chapter | Why                                                           |
-| ---------------------------------------- | ------- | ------------------------------------------------------------- |
-| `FRONTEND_URL` for Stripe success/cancel | 5       | Today Stripe returns to the API, which shows JSON, not a page |
-| Production frontend URL in `CORS_ORIGIN` | 7       | Browser calls from the deployed site                          |
+| Change                                   | Chapter | Why                                                                             |
+| ---------------------------------------- | ------- | ------------------------------------------------------------------------------- |
+| `FRONTEND_URL` for Stripe success/cancel | 5       | ✅ Done (backend agent, 2026-12-02). Production value set at deploy (chapter 7) |
+| Production frontend URL in `CORS_ORIGIN` | 7       | Browser calls from the deployed site                                            |
 
 ## Later (on purpose)
 

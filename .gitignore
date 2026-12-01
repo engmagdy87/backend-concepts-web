@@ -30,7 +30,7 @@ dist-ssr
 !.yarn/releases
 .pnp.*
 
-# Local env files (.env.example stays)
+# Env files: .env.development and .env.production are committed (they only hold
+# public URLs; every VITE_ value ends up in the browser bundle anyway).
+# Personal overrides go in .env.local / .env.[mode].local (ignored by *.local above).
 .env
-.env.*
-!.env.example

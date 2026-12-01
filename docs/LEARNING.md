@@ -2,6 +2,13 @@
 
 Notes on frontend concepts practiced in this repo. Newest entries first. Skip chores.
 
+## 2026-12-02 — Settings per environment in a frontend
+
+- A browser app has no secret place: everything in the bundle can be read in DevTools. Vite only exposes variables starting with `VITE_`, and those are **public by design**. Secrets (API keys, Stripe secret key) stay on the backend.
+- Vite picks the file by **mode**: `yarn dev` → `.env.development`, `yarn build` → `.env.production`. The value is written into the built JavaScript, so changing it needs a new build (unlike a backend, which reads its env at start).
+- Read settings in one place (`src/lib/config.ts`) and check them there, so a missing value fails at once with a clear message instead of `undefined/shop/products` later.
+- Personal overrides go in `*.local` files, which git ignores.
+
 ## 2026-12-01 — Design tokens and accessible colors
 
 - A **design token** is a named design decision (`primary`, `muted`) instead of a raw value (`#45233F`). Tailwind 4 turns each `--color-*` in `@theme` into classes (`bg-primary`, `text-muted`), so changing a color is one line.
