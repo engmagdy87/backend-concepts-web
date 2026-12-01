@@ -2,6 +2,13 @@
 
 Notes on frontend concepts practiced in this repo. Newest entries first. Skip chores.
 
+## 2026-12-02 — A typed API client and one error type
+
+- `openapi-fetch` never throws for HTTP errors; it returns `{ data }` or `{ error }`. Data libraries (TanStack Query, next step) expect a function that **throws** on failure, so a small `unwrap()` turns the result into "data, or throw".
+- One error class (`ApiError`: `status`, `message`, `fieldErrors`) for every failure, so every page handles errors the same way. The backend's own message is used when it sends one; otherwise a friendly default per status.
+- A network failure (server down, offline, CORS) isn't an HTTP status at all: `fetch` throws. It becomes `ApiError` with status `0` and a "can't reach the server" message.
+- Test both sides: real calls against the local API (ok, 400 with field errors, 404, 401, server down), and compile-time mistakes (wrong path, wrong `sort` value, wrong field name) that TypeScript must reject.
+
 ## 2026-12-02 — Types generated from the API
 
 - OpenAPI is a **description** of an API (one JSON file), not a library. The backend's `/docs` page draws it; the frontend reads the same file to **generate TypeScript types**. Hand-written types drift from the real API; generated ones can't, as long as you regenerate after backend changes.

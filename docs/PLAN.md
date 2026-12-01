@@ -136,7 +136,7 @@ Code is grouped by **feature**, not by file type: everything about the cart live
 ### 1. API client — `chapter-api-client`
 
 1. ✅ (2026-12-02) `yarn gen:api` → `src/api/schema.d.ts` (committed): `openapi-typescript` 7.13 with `--root-types` (named `Product`, `User`, `CartItem`, `Order`, `PageMeta`, `ValidationError`, `Message`, `OrderItem`), formatted by Prettier. Runs via `yarn dlx` with its own TypeScript 5.9 (it needs the TS 5 compiler API, gone in TS 7; a `packageExtensions` override didn't work because TypeScript is a peer dependency). Source: local backend by default, `API_URL=` for another; local and live documents were identical (30 operations). Checked: types match the API (`imageUrl: string | null`, `role: 'customer' | 'admin'`), typecheck/lint/format/build pass, `yarn install --immutable` passes.
-2. `openapi-fetch` client with base URL; one place that turns errors (`{ message, errors }`) into a typed `ApiError`.
+2. ✅ (2026-12-02) `src/api/client.ts` (`createClient<paths>` on `API_URL`) + `src/api/errors.ts` (`ApiError` with `status`, `message`, `fieldErrors`; `unwrap()` returns data or throws; status 0 = unreachable). Checked against the local API in the browser: list ok, `limit=500` → 400 with `fieldErrors.limit`, unknown id → 404 "Product not found", `/cart` without token → 401, dead port → status 0. Checked at compile time: wrong path, `sort: 'password'` and a wrong field name are type errors.
 3. TanStack Query provider + devtools; query keys in one file.
 
 ### 2. Catalog — `chapter-catalog`

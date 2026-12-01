@@ -23,5 +23,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Dark theme: follows the device by default; a Light / Dark / System switch in the header (from 1024 px) and the mobile menu, remembered on the device. Applied before the page draws (no white flash); the browser bar color follows it
 - Text-on-color tokens `on-primary`, `on-accent`, `on-danger`, so buttons and badges stay readable in both themes
 - API types generated from the backend's OpenAPI document: `yarn gen:api` writes `src/api/schema.d.ts` (paths, query options, bodies, responses, and named shapes like `Product`, `User`, `CartItem`, `Order`). `openapi-fetch` added for the typed client
+- Typed API client (`src/api/client.ts`, `openapi-fetch`) on `API_URL`, and one error type for failed calls: `unwrap(...)` returns the data or throws an `ApiError` with `status`, the backend's `message` and per-field `fieldErrors` (status 0 = server unreachable)
 - GitHub Actions CI (`.github/workflows/ci.yml`): on every push to `main` and every pull request, clean install (`--immutable`), format check, lint, type-check, production build, and a security audit of the packages that reach the browser (high/critical)
 - Style guide page at `/styleguide` (development only) with the palette, buttons, badges, card, messages and input
