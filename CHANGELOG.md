@@ -16,4 +16,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Icons: `favicon.svg` (switches to a cream bag in dark mode), `favicon.ico` (16/32/48), `apple-touch-icon.png` (180), web manifest icons (192, 512, maskable 512) and `site.webmanifest`; `yarn icons` rebuilds the PNG/ICO files from `brand/` with sharp
 - Poppins (400/500/600/700, latin) as the app font, self-hosted with `@fontsource/poppins`
 - Page title "Nimble", description and `theme-color`
-- Temporary palette check page (buttons, badges, product card, messages, input) showing which API is used
+- App shell with React Router: header (logo, Shop / My orders links, Log in, cart icon with a count badge placeholder), page container, footer, skip-to-content link
+- Mobile menu below 1024 px: a slide-in panel on the native `<dialog>` (focus stays inside, Esc / backdrop tap / link tap closes it, focus returns to the menu button, page scroll locked)
+- Current page link: plum, semibold, tangerine underline (`aria-current="page"`)
+- 404 page for unknown addresses; placeholder pages for Shop, Log in, Cart and My orders saying which chapter builds them; page titles per route (`Shop · Nimble`)
+- Style guide page at `/styleguide` (development only) with the palette, buttons, badges, card, messages and input

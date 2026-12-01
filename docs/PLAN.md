@@ -83,7 +83,7 @@ Rules:
 
 ```
 src/
-  app/            # providers (QueryClient, Router, Auth), layout, routes list
+  app/            # App (routes), Layout
   api/            # generated schema.d.ts, client (openapi-fetch + auth + refresh), query keys
   features/
     catalog/      # product list, filters, product page
@@ -92,8 +92,9 @@ src/
     checkout/     # start checkout, success/cancel pages
     orders/       # my orders
     realtime/     # socket.io client, event → query invalidation
-  components/     # shared UI (Button, Input, Pagination, Spinner, ErrorMessage)
-  lib/            # small helpers (money format, image URL)
+  components/     # shared UI: Header, MobileMenu, Footer, Logo, nav links; later Button, Input, Pagination, …
+  pages/          # pages that belong to no feature: 404, placeholders, style guide
+  lib/            # small helpers (config, money format, image URL)
 ```
 
 Code is grouped by **feature**, not by file type: everything about the cart lives in `features/cart/`.
@@ -106,7 +107,7 @@ Code is grouped by **feature**, not by file type: everything about the cart live
 2. ✅ (2026-12-01) Tailwind 4 (Vite plugin) with the Citrus Atelier tokens (see Design); oxlint kept for linting; Prettier for formatting, with `prettier-plugin-tailwindcss` sorting classes (`yarn format`, `yarn format:check`).
 3. ✅ (2026-12-02) API URL per Vite mode, both files committed (public values): `.env.development` → `http://localhost:3040` (`yarn dev`), `.env.production` → `https://backend-concepts-production.up.railway.app` (`yarn build` / `yarn preview`). Typed in `src/env.d.ts`, read and checked once in `src/lib/config.ts` (`API_URL`). Personal overrides: `.env.development.local` (git-ignored). No `.env.example` needed.
    3b. ✅ (2026-12-02) Brand: name **Nimble**; logo symbol from ChatGPT (`brand/`), `Logo` component, favicon set (`favicon.svg` with dark mode, `favicon.ico`, `apple-touch-icon.png`, manifest icons + `site.webmanifest`, rebuilt by `yarn icons`), Poppins self-hosted. Checked: icons at 16/32/180/512 px, all files served (200), logo on cream and plum, no console errors.
-4. Responsive app shell: header (logo, links, cart badge placeholder, mobile menu), centred content container, 404 page.
+4. ✅ (2026-12-02) Responsive app shell: React Router 8 (declarative), `Layout` with header (logo, Shop / My orders, Log in, cart badge placeholder), mobile menu on `<dialog>` below `lg`, `page-container` utility, footer, skip link, 404 page, placeholder pages, `/styleguide` (dev only). Checked at 320/360/768/1280 px: no sideways scroll, tap targets ≥ 44 px, menu opens with focus inside and closes on Esc / backdrop / link with focus back on the button, scroll locked while open, no console errors.
 5. GitHub remote (you create it or OK `gh repo create`), CI: install, type-check, lint, build.
 
 ### 1. API client — `chapter-api-client`

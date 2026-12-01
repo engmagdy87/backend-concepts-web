@@ -41,6 +41,10 @@ The backend's `CORS_ORIGIN` (local and production) allows `http://localhost:3000
 
 Styling is Tailwind CSS 4. The colors are theme tokens in `src/index.css` (`bg-primary`, `bg-page`, `text-ink`, `text-muted`, `border-line`, …); see [Design](docs/PLAN.md#design-citrus-atelier-palette) for which pairs are allowed.
 
+### Pages and layout
+
+React Router (`src/app/App.tsx`) puts every page inside `Layout` (header, main, footer). Below 1024 px the header shows the logo, cart and a menu button that opens a slide-in menu (`src/components/MobileMenu.tsx`, a native `<dialog>`). Shop, Log in, Cart and My orders are placeholders until their chapters; unknown addresses show the 404 page. In `yarn dev`, `/styleguide` shows every color pair, button and badge.
+
 ### Brand
 
 The shop is **Nimble**. The logo is the `Logo` component (`src/components/Logo.tsx`): an inline SVG bag with a tangerine bolt plus the name in Poppins; `tone="dark"` for plum or dark backgrounds. Source SVGs and what each one is for: [`brand/`](brand/README.md). After changing them, run `yarn icons` to rebuild the favicon, iPhone and manifest icons in `public/`.

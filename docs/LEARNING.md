@@ -2,6 +2,16 @@
 
 Notes on frontend concepts practiced in this repo. Newest entries first. Skip chores.
 
+## 2026-12-02 — App shell: routing, layout and an accessible mobile menu
+
+- A **router** maps addresses to components without reloading the page. One layout route (`<Layout>` with `<Outlet />`) wraps every page in the same header and footer; `path="*"` catches unknown addresses for the 404 page.
+- `NavLink` knows if it points to the current page and sets `aria-current="page"`, which screen readers announce. The visible highlight must be clear on its own: a cream background on a white header wasn't, so the current link gets bold text and a tangerine underline.
+- The native **`<dialog>`** with `showModal()` does most of an accessible menu for free: focus moves in and stays inside, Esc closes it, the page behind is inert, and focus goes back to the button. Left for us: closing on a backdrop tap (a click whose target is the dialog itself), closing on a link tap, and locking page scroll (`html:has(dialog[open]) { overflow: hidden }`).
+- Mobile first in practice: phones get logo + cart + menu button; `lg:` (1024 px) shows the links inline. Every tap target is at least 44×44 px, checked in the browser, not guessed.
+- Again two classes for one property (`hidden` + `inline-flex` on the same link) gave the wrong result; a wrapper element that only decides visibility avoids the clash.
+- React 19 hoists a `<title>` rendered anywhere into `<head>`, so each page sets its own tab title without a library.
+- A "Skip to content" link (visible on keyboard focus) lets keyboard users jump past the header.
+
 ## 2026-12-02 — Logo, favicons and fonts
 
 - Keep the logo as **SVG + real text**: an SVG stays sharp at any size and can take its color from CSS (`currentColor`); the name as text is readable by screen readers and search engines, and an AI-drawn word often has spelling errors.

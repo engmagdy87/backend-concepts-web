@@ -1,0 +1,21 @@
+import { Route, Routes } from 'react-router'
+import { Layout } from '@/app/Layout'
+import { ComingSoonPage } from '@/pages/ComingSoonPage'
+import { NotFoundPage } from '@/pages/NotFoundPage'
+import { StyleGuidePage } from '@/pages/StyleGuidePage'
+
+// Every page lives inside <Layout> (header, main, footer). Placeholders are replaced chapter by chapter.
+export function App() {
+  return (
+    <Routes>
+      <Route element={<Layout />}>
+        <Route index element={<ComingSoonPage title="Shop" chapter={2} />} />
+        <Route path="login" element={<ComingSoonPage title="Log in" chapter={3} />} />
+        <Route path="cart" element={<ComingSoonPage title="Your cart" chapter={4} />} />
+        <Route path="orders" element={<ComingSoonPage title="My orders" chapter={5} />} />
+        {import.meta.env.DEV && <Route path="styleguide" element={<StyleGuidePage />} />}
+        <Route path="*" element={<NotFoundPage />} />
+      </Route>
+    </Routes>
+  )
+}

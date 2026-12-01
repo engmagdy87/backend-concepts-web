@@ -1,10 +1,11 @@
-// Temporary palette check (chapter 0, step 2). Replaced by the app shell in step 4.
+// Style guide: every color pair, button and badge in one place (dev only: /styleguide).
 import { Logo } from '@/components/Logo'
 import { API_URL } from '@/lib/config'
 
-function App() {
+export function StyleGuidePage() {
   return (
-    <main className="mx-auto max-w-5xl space-y-8 p-4 sm:p-8">
+    <div className="space-y-8">
+      <title>Style guide · Nimble</title>
       <header className="space-y-2">
         <div className="flex flex-wrap items-center gap-6">
           <Logo />
@@ -13,7 +14,7 @@ function App() {
             <Logo tone="dark" />
           </span>
         </div>
-        <h1 className="text-3xl font-bold">Nimble</h1>
+        <h1 className="text-3xl font-bold">Style guide</h1>
         <p className="text-muted">Citrus Atelier palette check: every pair here passes WCAG AA.</p>
         <p className="text-sm text-muted">
           API: <code>{API_URL}</code>
@@ -66,8 +67,6 @@ function App() {
           />
         </form>
       </section>
-    </main>
+    </div>
   )
 }
-
-export default App
