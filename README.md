@@ -15,6 +15,17 @@ yarn install
 yarn dev        # http://localhost:3000
 ```
 
+### API types
+
+`src/api/schema.d.ts` is **generated** from the backend's OpenAPI document; don't edit it by hand. After the backend changes an endpoint, run:
+
+```bash
+yarn gen:api                    # from the local backend (http://localhost:3040)
+API_URL=https://backend-concepts-production.up.railway.app yarn gen:api   # from the live one
+```
+
+Commit the new `schema.d.ts`; `yarn typecheck` then shows every place the change affects. Named shapes can be imported directly: `import type { Product } from '@/api/schema'`. The generator runs through `yarn dlx` with its own TypeScript 5 (it doesn't work with TypeScript 7 yet).
+
 ### CI
 
 [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on every push to `main` and every pull request: Node from `.nvmrc`, Yarn 4 via corepack, `yarn install --immutable`, `format:check`, `lint`, `typecheck`, `build`, and `yarn npm audit` (packages that reach the browser, high/critical only). Results are on the repo's **Actions** tab and as ✅ / ❌ next to each commit. Run the same scripts locally before pushing.

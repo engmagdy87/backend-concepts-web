@@ -135,7 +135,7 @@ Code is grouped by **feature**, not by file type: everything about the cart live
 
 ### 1. API client — `chapter-api-client`
 
-1. `yarn gen:api`: `openapi-typescript $VITE_API_URL/openapi.json -o src/api/schema.d.ts`.
+1. ✅ (2026-12-02) `yarn gen:api` → `src/api/schema.d.ts` (committed): `openapi-typescript` 7.13 with `--root-types` (named `Product`, `User`, `CartItem`, `Order`, `PageMeta`, `ValidationError`, `Message`, `OrderItem`), formatted by Prettier. Runs via `yarn dlx` with its own TypeScript 5.9 (it needs the TS 5 compiler API, gone in TS 7; a `packageExtensions` override didn't work because TypeScript is a peer dependency). Source: local backend by default, `API_URL=` for another; local and live documents were identical (30 operations). Checked: types match the API (`imageUrl: string | null`, `role: 'customer' | 'admin'`), typecheck/lint/format/build pass, `yarn install --immutable` passes.
 2. `openapi-fetch` client with base URL; one place that turns errors (`{ message, errors }`) into a typed `ApiError`.
 3. TanStack Query provider + devtools; query keys in one file.
 

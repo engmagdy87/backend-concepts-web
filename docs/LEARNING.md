@@ -2,6 +2,14 @@
 
 Notes on frontend concepts practiced in this repo. Newest entries first. Skip chores.
 
+## 2026-12-02 — Types generated from the API
+
+- OpenAPI is a **description** of an API (one JSON file), not a library. The backend's `/docs` page draws it; the frontend reads the same file to **generate TypeScript types**. Hand-written types drift from the real API; generated ones can't, as long as you regenerate after backend changes.
+- `openapi-typescript` turns `/openapi.json` into `schema.d.ts`: every path, its query options, bodies and responses, plus named shapes (`Product`, `User`). Nothing runs in the browser from it: a `.d.ts` file is types only.
+- Commit the generated file: builds and CI then don't need a running backend, and a diff of `schema.d.ts` shows exactly what changed in the API.
+- `openapi-fetch` is the request library (the axios alternative): a thin layer over the browser's `fetch` that uses those types, so a wrong path, a wrong query value or a wrong field name is a TypeScript error.
+- A tool can lag behind a new compiler: the generator needs TypeScript 5's API, which TypeScript 7 dropped. `yarn dlx` runs it in a throwaway mini-project with its own pinned TypeScript 5, without touching ours.
+
 ## 2026-12-02 — CI for a frontend
 
 - Same idea as the backend's CI: a fresh machine checks every push, so "works on my laptop" problems (a file not committed, a lock file out of date) show up as a red ❌ before a host or a teammate sees them.

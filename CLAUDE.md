@@ -17,22 +17,23 @@ Follow the shared workflow guide: https://github.com/engmagdy87/backend-concepts
 
 `chapter-<name>`, once per finished chapter, on the commit that finishes it (annotated tag + GitHub Release; see the workflow guide). Never `v1.0.0`, never move an old tag. Chapters (from `docs/PLAN.md`):
 
-| Chapter              | Tag                  | Status      |
-| -------------------- | -------------------- | ----------- |
-| 0. Setup             | `chapter-setup`      | In progress |
-| 1. API client        | `chapter-api-client` | —           |
-| 2. Catalog           | `chapter-catalog`    | —           |
-| 3. Auth              | `chapter-auth`       | —           |
-| 4. Cart              | `chapter-cart`       | —           |
-| 5. Checkout + orders | `chapter-checkout`   | —           |
-| 6. Live updates      | `chapter-realtime`   | —           |
-| 7. Deploy            | `chapter-deploy`     | —           |
+| Chapter              | Tag                  | Status              |
+| -------------------- | -------------------- | ------------------- |
+| 0. Setup             | `chapter-setup`      | Released 2026-12-02 |
+| 1. API client        | `chapter-api-client` | Next                |
+| 2. Catalog           | `chapter-catalog`    | —                   |
+| 3. Auth              | `chapter-auth`       | —                   |
+| 4. Cart              | `chapter-cart`       | —                   |
+| 5. Checkout + orders | `chapter-checkout`   | —                   |
+| 6. Live updates      | `chapter-realtime`   | —                   |
+| 7. Deploy            | `chapter-deploy`     | —                   |
 
 ## Facts
 
 - API: `http://localhost:3040` in `yarn dev` (`.env.development`), https://backend-concepts-production.up.railway.app in builds (`.env.production`). Read it only via `API_URL` from `@/lib/config`.
 - Dev server: `http://localhost:3000` (`strictPort`; in the backend's `CORS_ORIGIN` and local `FRONTEND_URL`).
 - Stripe returns to `/checkout/success?session_id=…` and `/checkout/cancel`: these paths must stay exactly so.
+- API types: `src/api/schema.d.ts` is generated (`yarn gen:api`); never edit it by hand. Regenerate when the backend agent reports an endpoint change, then fix what `yarn typecheck` flags.
 - Brand: **Nimble**. Logo = `Logo` component (`tone` for light/dark); icon sources in `brand/`, rebuilt with `yarn icons`. Font: Poppins (`@fontsource`).
 - Light + dark theme: never hard-code `text-white` / `text-ink` on a colored background; use `text-on-primary`, `text-on-accent`, `text-on-danger`. Check new color pairs in both themes (`/styleguide` + the theme switch).
 - Colors: Citrus Atelier tokens in `src/index.css`; contrast rules in `docs/PLAN.md` → Design.
