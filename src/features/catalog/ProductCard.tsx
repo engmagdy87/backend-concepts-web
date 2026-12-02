@@ -8,7 +8,7 @@ export function ProductCard({ product }: { product: Product }) {
   const src = imageSrc(product.imageUrl)
 
   return (
-    <article className="group relative flex flex-col overflow-hidden rounded-xl border border-line bg-surface transition-shadow hover:shadow-md">
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-xl border border-line bg-surface transition-shadow hover:shadow-md">
       {/* Product photos have white backgrounds, so the photo area stays white in both themes */}
       <div className="aspect-square bg-white">
         {src ? (
@@ -42,11 +42,15 @@ export function ProductCard({ product }: { product: Product }) {
 
 export function ProductCardSkeleton() {
   return (
-    <div className="overflow-hidden rounded-xl border border-line bg-surface" aria-hidden="true">
-      <div className="aspect-square animate-pulse bg-line motion-reduce:animate-none" />
+    <div
+      className="h-full overflow-hidden rounded-xl border border-line bg-surface"
+      aria-hidden="true"
+    >
+      <div className="skeleton aspect-square" />
       <div className="space-y-3 p-3 sm:p-4">
-        <div className="h-4 w-3/4 animate-pulse rounded bg-line motion-reduce:animate-none" />
-        <div className="h-5 w-1/3 animate-pulse rounded bg-line motion-reduce:animate-none" />
+        <div className="skeleton h-4 w-3/4 rounded" />
+        <div className="skeleton h-4 w-1/2 rounded" />
+        <div className="skeleton h-5 w-1/3 rounded" />
       </div>
     </div>
   )

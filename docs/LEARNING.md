@@ -2,6 +2,25 @@
 
 Notes on frontend concepts practiced in this repo. Newest entries first. Skip chores.
 
+## 2026-12-02 — Search as you type (debounce)
+
+- **Debounce:** wait until typing pauses (300 ms) before searching. Typing "phone" sends one request instead of five, and results don't flicker through "p", "ph", "pho"…
+- The address is still the truth (`?q=phone`), but the box keeps its own text while you type; it only re-reads the address when that changes from outside (Back button, Clear filters).
+- History: debounced searches **replace** the current entry, so Back doesn't step through every half-typed word; Enter and Clear **add** an entry, like a real search.
+- A timer in an effect restarts whenever the effect's dependencies change. A callback prop that's new on every render would keep resetting it, so keep the latest callback in a ref and depend only on the text.
+- Measure, don't assume: counting the real requests (one for five keystrokes) proves the debounce works.
+
+## 2026-12-02 — Sorting and filtering in the address
+
+- Every list option lives in the URL (`?sort=price-asc&minPrice=10`), with friendly names for people (`price-asc`) mapped to what the API wants (`sort=price&order=asc`) in one place.
+- Changing a sort or filter **resets the page**: page 3 of the old list means nothing in the new one.
+- Read URL values forgivingly (unknown sort → Featured, `minPrice=abc` → ignored, min above max → max dropped), so a hand-edited link never shows an error the API would give.
+- Apply number filters on a button, not on every keystroke: typing "150" shouldn't load the lists for "1" and "15" first. Check the values before sending (no negatives, max ≥ min) and say what's wrong next to the fields.
+- A native `<select>` gives keyboard support, screen-reader support and the phone's own picker for free.
+- When two features need the same behavior (menu, filter sheet), extract it once: one `Drawer` on `<dialog>`, sliding from the right or the bottom.
+- Show loading on **every** new request, not just the first: dimming the old list was too easy to miss. A shimmer skeleton in the final card shape says "new results coming" without layout jumps; `isPlaceholderData` tells a new list (show it) from a quiet background refresh (don't). Screen readers get a "Loading products…" status instead.
+- Grid cards only line up if each card fills its cell (`h-full`); otherwise short titles make short cards.
+
 ## 2026-12-02 — A product list with pages in the address
 
 - Keep list options **in the URL** (`?page=2`), not in component state: a link or refresh opens the same page, and the Back button goes to the previous page for free. React Router's `useSearchParams` reads it; links just change the query.

@@ -1,6 +1,6 @@
 import { X } from 'lucide-react'
-import { useEffect, useRef } from 'react'
 import { NavLink } from 'react-router'
+import { Drawer } from '@/components/Drawer'
 import { Logo } from '@/components/Logo'
 import { mainLinks, navLinkClass } from '@/components/nav'
 import { ThemeSwitcher } from '@/components/ThemeSwitcher'
@@ -10,34 +10,10 @@ type MobileMenuProps = {
   onClose: () => void
 }
 
-/**
- * Slide-in menu for screens below lg, built on the native <dialog> element.
- * showModal() gives us for free: focus moves inside and stays there, Esc closes it,
- * the page behind can't be clicked or read by screen readers, and focus returns
- * to the menu button on close. We add: close on backdrop tap and on link click,
- * and page scroll lock (CSS in index.css).
- */
+/** Slide-in menu for screens below lg (a right-side Drawer); every link tap closes it. */
 export function MobileMenu({ open, onClose }: MobileMenuProps) {
-  const dialog = useRef<HTMLDialogElement>(null)
-
-  useEffect(() => {
-    const el = dialog.current
-    if (!el) return
-    if (open && !el.open) el.showModal()
-    if (!open && el.open) el.close()
-  }, [open])
-
   return (
-    <dialog
-      ref={dialog}
-      aria-label="Menu"
-      onClose={onClose}
-      // A click on the dialog itself (not on its content) is a click on the backdrop
-      onClick={(event) => {
-        if (event.target === event.currentTarget) onClose()
-      }}
-      className="fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-80 max-w-[85vw] bg-surface p-0 text-ink shadow-xl transition-transform duration-200 backdrop:bg-black/50 motion-reduce:transition-none starting:open:translate-x-full"
-    >
+    <Drawer open={open} onClose={onClose} label="Menu">
       <div className="flex h-full flex-col p-4">
         <div className="flex items-center justify-between">
           <Logo />
@@ -77,6 +53,6 @@ export function MobileMenu({ open, onClose }: MobileMenuProps) {
           </div>
         </div>
       </div>
-    </dialog>
+    </Drawer>
   )
 }
