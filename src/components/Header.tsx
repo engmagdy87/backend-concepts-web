@@ -5,13 +5,14 @@ import { AccountLinks } from '@/components/AccountLinks'
 import { Logo } from '@/components/Logo'
 import { MainNavLink } from '@/components/MainNavLink'
 import { MobileMenu } from '@/components/MobileMenu'
+import { cartTotals, useCart } from '@/features/cart/useCart'
 import { ThemeSwitcher } from '@/components/ThemeSwitcher'
 import { mainLinks } from '@/components/nav'
 
-/** Until the cart chapter, the badge count is a placeholder. */
-const cartCount: number = 0
-
 export function Header() {
+  // Items in the cart (sum of quantities); 0 when logged out
+  const cart = useCart()
+  const cartCount = cart.data ? cartTotals(cart.data).count : 0
   const [menuOpen, setMenuOpen] = useState(false)
 
   return (
@@ -43,7 +44,7 @@ export function Header() {
             <ShoppingCart className="size-6" aria-hidden="true" />
             {cartCount > 0 && (
               <span className="absolute top-1 right-0.5 min-w-5 rounded-full bg-accent px-1 text-center text-xs leading-5 font-semibold text-on-accent">
-                {cartCount}
+                {cartCount > 99 ? '99+' : cartCount}
               </span>
             )}
           </NavLink>

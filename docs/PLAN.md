@@ -159,10 +159,12 @@ Steps re-cut on 2026-12-02:
 
 ### 4. Cart — `chapter-cart`
 
-1. `/cart` page with `GET /cart`; header badge with item count.
-2. Add on product cards and page, +1 / −1 / clear; optimistic update with rollback on error.
-3. "Add to cart" when logged out → login page, then back.
-4. Download quote PDF (`GET /cart/quote` with the token → blob → download).
+Steps re-cut on 2026-12-03:
+
+1. ✅ (2026-12-03) Cart page + header badge: `useCart` (`GET /cart`, only when logged in) and `cartTotals` (in cents), `CartPage` with lines (photo, linked title, price each, qty, line total), summary (items, subtotal; sticky on desktop), skeleton, error and empty states; header badge = sum of quantities (`99+` cap). Checked with the test user's cart (5 ×2, 7, 31 added through the API): 3 lines, $19.98 + $49.99 + $199.99 = $269.96, badge "Cart, 4 items"; desktop and phone layouts.
+2. "Add to cart" on product cards and the product page; logged out → login, then back.
+3. +1 / −1 / clear on the cart page, updating at once (optimistic, rolled back on error).
+4. Download the quote PDF (`GET /cart/quote` with the token → file download).
 
 ### 5. Checkout + orders — `chapter-checkout`
 

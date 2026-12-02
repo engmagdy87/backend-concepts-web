@@ -2,6 +2,13 @@
 
 Notes on frontend concepts practiced in this repo. Newest entries first. Skip chores.
 
+## 2026-12-03 — Showing the cart
+
+- One query (`['cart']`) feeds both the cart page and the header badge, so they can never disagree; it's only enabled when logged in (guests have no cart).
+- **Money in cents:** add up `Math.round(price * 100) * quantity` as whole numbers and divide once at the end. Floats drift (`0.1 + 0.2 = 0.30000000000000004`); the backend sums in cents for Stripe too.
+- The badge counts **items** (sum of quantities), not lines: 2 mascaras + 1 perfume = 3, which is what a shopper expects. Long numbers are capped (`99+`) so the badge never grows out of the icon.
+- Same layout idea as the product page: lines and summary side by side on desktop, stacked on phones, with the summary card sticky so the total stays visible while scrolling.
+
 ## 2026-12-03 — Protected pages and logging out everywhere
 
 - A **route guard** (`RequireAuth` around the cart and orders routes) has three answers: still restoring → wait; logged out → the login page with `state.from` so login comes back; logged in → the page.

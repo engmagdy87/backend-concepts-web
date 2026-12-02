@@ -3,6 +3,7 @@ import { Layout } from '@/app/Layout'
 import { LoginPage } from '@/features/auth/LoginPage'
 import { RequireAuth } from '@/features/auth/RequireAuth'
 import { SignupPage } from '@/features/auth/SignupPage'
+import { CartPage } from '@/features/cart/CartPage'
 import { CatalogPage } from '@/features/catalog/CatalogPage'
 import { ProductPage } from '@/features/catalog/ProductPage'
 import { ComingSoonPage } from '@/pages/ComingSoonPage'
@@ -20,7 +21,7 @@ export function App() {
         <Route path="signup" element={<SignupPage />} />
         {/* Logged-in users only */}
         <Route element={<RequireAuth />}>
-          <Route path="cart" element={<ComingSoonPage title="Your cart" chapter={4} />} />
+          <Route path="cart" element={<CartPage />} />
           <Route path="orders" element={<ComingSoonPage title="My orders" chapter={5} />} />
         </Route>
         {import.meta.env.DEV && <Route path="styleguide" element={<StyleGuidePage />} />}
