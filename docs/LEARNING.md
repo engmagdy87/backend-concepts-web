@@ -2,6 +2,14 @@
 
 Notes on frontend concepts practiced in this repo. Newest entries first. Skip chores.
 
+## 2026-12-02 — Server data with TanStack Query
+
+- Data from the server isn't like other state: it can be stale, loading or failed, and many components want the same thing. TanStack Query keeps it in one **cache** keyed by an array (`['products', 'list', { page: 2 }]`) and gives each component `isPending` / `isError` / `data`.
+- **Stale time:** how long data counts as fresh. 30 s means going back to a page shows it at once without a new request; after that, it's refetched in the background.
+- **Retry only when it can help:** network trouble or a 5xx might pass on the next try; a 400/401/404 will fail the same way, so retrying only delays the error message.
+- **Query keys in one file**, general → specific, so a whole group can be refreshed at once (`['products']` covers every list and product page).
+- Dev tools shouldn't ship: a `lazy()` import behind `import.meta.env.DEV` is removed from the production build completely (checked in `dist/`).
+
 ## 2026-12-02 — A typed API client and one error type
 
 - `openapi-fetch` never throws for HTTP errors; it returns `{ data }` or `{ error }`. Data libraries (TanStack Query, next step) expect a function that **throws** on failure, so a small `unwrap()` turns the result into "data, or throw".

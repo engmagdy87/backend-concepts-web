@@ -1,8 +1,18 @@
 // Style guide: every color pair, button and badge in one place (dev only: /styleguide).
+import { useQuery } from '@tanstack/react-query'
+import { api } from '@/api/client'
+import { unwrap } from '@/api/errors'
+import { queryKeys } from '@/api/queryKeys'
 import { Logo } from '@/components/Logo'
 import { API_URL } from '@/lib/config'
 
 export function StyleGuidePage() {
+  // A first real query: is the API up? (GET /health through the typed client + cache)
+  const health = useQuery({
+    queryKey: queryKeys.health,
+    queryFn: () => unwrap(api.GET('/health')),
+  })
+
   return (
     <div className="space-y-8">
       <title>Style guide · Nimble</title>
@@ -20,7 +30,9 @@ export function StyleGuidePage() {
           the header).
         </p>
         <p className="text-sm text-muted">
-          API: <code>{API_URL}</code>
+          API: <code>{API_URL}</code> · {health.isPending && 'checking…'}
+          {health.isSuccess && <span className="text-success">online</span>}
+          {health.isError && <span className="text-danger">{health.error.message}</span>}
         </p>
       </header>
 

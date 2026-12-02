@@ -26,6 +26,10 @@ API_URL=https://backend-concepts-production.up.railway.app yarn gen:api   # from
 
 Commit the new `schema.d.ts`; `yarn typecheck` then shows every place the change affects. Named shapes can be imported directly: `import type { Product } from '@/api/schema'`. The generator runs through `yarn dlx` with its own TypeScript 5 (it doesn't work with TypeScript 7 yet).
 
+### Server data
+
+Calls go through TanStack Query: `useQuery({ queryKey: queryKeys…, queryFn: () => unwrap(api.GET(…)) })`. Keys live in `src/api/queryKeys.ts`; the shared settings (fresh for 30 s, no retries on 4xx) in `src/api/queryClient.ts`. In `yarn dev`, the flower button at the bottom left opens the Query devtools (cache contents, refetch, loading/error states).
+
 ### CI
 
 [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on every push to `main` and every pull request: Node from `.nvmrc`, Yarn 4 via corepack, `yarn install --immutable`, `format:check`, `lint`, `typecheck`, `build`, and `yarn npm audit` (packages that reach the browser, high/critical only). Results are on the repo's **Actions** tab and as ✅ / ❌ next to each commit. Run the same scripts locally before pushing.
