@@ -2,6 +2,15 @@
 
 Notes on frontend concepts practiced in this repo. Newest entries first. Skip chores.
 
+## 2026-12-02 — A product list with pages in the address
+
+- Keep list options **in the URL** (`?page=2`), not in component state: a link or refresh opens the same page, and the Back button goes to the previous page for free. React Router's `useSearchParams` reads it; links just change the query.
+- Read the URL forgivingly: people type it, so `?page=abc` becomes page 1 instead of an error.
+- `placeholderData: keepPreviousData` keeps the old page on screen (dimmed) while the next one loads, instead of flashing skeletons on every click.
+- Four states for every list: loading (skeleton cards in the final shape, so nothing jumps), error (the ApiError message + Try again), empty (with a way back), and data.
+- A whole card can be one link without nesting: the title link gets `::after { inset: 0 }` so its click area covers the card; screen readers still hear just the title.
+- Test with the real screen sizes: one product per row filled a whole phone screen; shops use two.
+
 ## 2026-12-02 — Server data with TanStack Query
 
 - Data from the server isn't like other state: it can be stale, loading or failed, and many components want the same thing. TanStack Query keeps it in one **cache** keyed by an array (`['products', 'list', { page: 2 }]`) and gives each component `isPending` / `isError` / `data`.

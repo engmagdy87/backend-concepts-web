@@ -81,16 +81,16 @@ Rule: text on a colored background always uses its `on-*` token (`bg-primary tex
 
 **Mobile first:** plain Tailwind classes are the phone layout; `sm:` / `md:` / `lg:` add the bigger layouts on top. Default Tailwind breakpoints: `sm` 640px, `md` 768px, `lg` 1024px, `xl` 1280px.
 
-| Part                  | Phone                                                               | Tablet (`md`)                  | Desktop (`lg`+)                                       |
-| --------------------- | ------------------------------------------------------------------- | ------------------------------ | ----------------------------------------------------- |
-| Header                | Logo, cart icon with badge, menu button → slide-in menu             | Same                           | Full nav links inline, account menu                   |
-| Product grid          | 1 column (2 from `sm`)                                              | 3 columns                      | 4 columns, content max width ≈1280px, centred         |
-| Filters + sort        | "Filters" button → bottom sheet; search box on top                  | Same                           | Sidebar on the left, always visible                   |
-| Pagination            | Prev / Next + "Page 2 of 5"                                         | Page numbers                   | Page numbers                                          |
-| Product page          | Image on top, details below, sticky "Add to cart" bar at the bottom | Image and details side by side | Same, more room                                       |
-| Cart                  | Stacked lines; summary + "Pay" at the bottom                        | Same                           | Lines on the left, summary card on the right (sticky) |
-| Orders                | Cards per order                                                     | Cards                          | Table-like list                                       |
-| Forms (login, signup) | Full width                                                          | Centred card, max ≈420px       | Same                                                  |
+| Part                  | Phone                                                                            | Tablet (`md`)                  | Desktop (`lg`+)                                       |
+| --------------------- | -------------------------------------------------------------------------------- | ------------------------------ | ----------------------------------------------------- |
+| Header                | Logo, cart icon with badge, menu button → slide-in menu                          | Same                           | Full nav links inline, account menu                   |
+| Product grid          | 2 columns (changed from 1 on 2026-12-02: one card filled the whole phone screen) | 3 columns                      | 4 columns, content max width ≈1280px, centred         |
+| Filters + sort        | "Filters" button → bottom sheet; search box on top                               | Same                           | Sidebar on the left, always visible                   |
+| Pagination            | Prev / Next + "Page 2 of 5"                                                      | Page numbers                   | Page numbers                                          |
+| Product page          | Image on top, details below, sticky "Add to cart" bar at the bottom              | Image and details side by side | Same, more room                                       |
+| Cart                  | Stacked lines; summary + "Pay" at the bottom                                     | Same                           | Lines on the left, summary card on the right (sticky) |
+| Orders                | Cards per order                                                                  | Cards                          | Table-like list                                       |
+| Forms (login, signup) | Full width                                                                       | Centred card, max ≈420px       | Same                                                  |
 
 Rules:
 
@@ -141,11 +141,12 @@ Code is grouped by **feature**, not by file type: everything about the cart live
 
 ### 2. Catalog — `chapter-catalog`
 
-1. `/` product list with `GET /shop/products`. Page, sort, order, min/max price, `q` all live **in the URL** (`useSearchParams`), so links and the back button work.
-2. Search box with debounce (≈300 ms); pagination from `meta`.
-3. `/products/:id` product page; 404 state.
-4. Images: `imageUrl` is a path (`/images/…`), so prefix `VITE_API_URL`; placeholder when `null`.
-5. Loading skeletons, empty and error states.
+Steps re-cut on 2026-12-02 into smaller pieces:
+
+1. ✅ (2026-12-02) Product grid on `/`: `useProducts` (TanStack Query, previous page kept while loading), `ProductCard` (white photo area in both themes, lazy image, whole card clickable), `Pagination` (Previous / Next + numbers from `sm`, "Page 2 of 4" on phones, keeps other URL options), `?page` in the URL (bad values → 1), scroll to top on page change, skeletons, `ErrorState` with Try again, empty state past the last page. `formatPrice` (USD) and `imageSrc` in `src/lib/`. Checked: 40 products, 12 per page; page links, Back button and `?page=99`; 2 columns at 320 px; error state with a dev server pointed at a dead API (port 3001), then Try again.
+2. Sort + price filters (sidebar from `lg`, bottom sheet on phones), all in the URL.
+3. Search box with debounce (≈300 ms).
+4. `/products/:id` product page; 404 state.
 
 ### 3. Auth — `chapter-auth`
 
