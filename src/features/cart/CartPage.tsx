@@ -11,6 +11,7 @@ import {
   useChangeCart,
   useDownloadQuote,
 } from '@/features/cart/useCart'
+import { PayButton } from '@/features/checkout/PayButton'
 import { formatPrice } from '@/lib/format'
 import { imageSrc } from '@/lib/images'
 
@@ -75,7 +76,7 @@ function CartContents({ lines }: { lines: CartItem[] }) {
             <dd>{formatPrice(subtotal)}</dd>
           </div>
         </dl>
-        <p className="text-sm text-muted">Payment comes in chapter 5.</p>
+        <PayButton subtotal={subtotal} />
         <DownloadQuote />
         <ClearCart onClear={() => change({ type: 'clear' })} />
       </aside>

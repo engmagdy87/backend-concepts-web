@@ -2,6 +2,14 @@
 
 Notes on frontend concepts practiced in this repo. Newest entries first. Skip chores.
 
+## 2026-12-03 — Paying with Stripe Checkout
+
+- **Hosted checkout:** the app never sees card details. `POST /checkout` turns the cart into a `pending` order and returns a Stripe address; the browser goes there (`window.location.assign`) and Stripe sends it back to `/checkout/success` or `/checkout/cancel`. Less to secure, and Stripe handles cards, wallets and 3-D Secure.
+- Only leave for an `https:` address: a redirect to whatever the server sends is a classic hole (`javascript:` URLs).
+- Leaving the page means the button should stay "busy" after success too, not flash back to "Pay".
+- **Back/forward cache (bfcache):** pressing Back on Stripe can restore our page exactly as it was, spinner included, without reloading. The `pageshow` event with `event.persisted` says "restored from cache", so the button resets.
+- Each Pay click makes a new `pending` order on the server; the cart is only emptied once the payment is confirmed. Unpaid orders stay `pending` (the orders page will show them).
+
 ## 2026-12-03 — Downloading a file that needs login
 
 - A plain `<a href>` can't send the `Authorization` header, so the app fetches the PDF itself (`parseAs: 'blob'`), makes an in-memory address (`URL.createObjectURL`), clicks a temporary `<a download>` and frees the memory after (`revokeObjectURL`). Errors still come back as JSON, so the usual messages work.

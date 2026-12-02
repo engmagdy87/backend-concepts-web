@@ -169,7 +169,7 @@ Steps re-cut on 2026-12-03:
 ### 5. Checkout + orders — `chapter-checkout`
 
 1. ✅ Backend change done by the backend agent (2026-12-02, uncommitted there at the time): `FRONTEND_URL` set → Stripe returns to `${FRONTEND_URL}/checkout/success?session_id=cs_…` and `${FRONTEND_URL}/checkout/cancel`; unset → back to the API as before. Local `FRONTEND_URL` = `http://localhost:3000`.
-2. "Pay" button → `POST /checkout` (Bearer token) → `201 { data: { orderId, url } }` → `window.location.href = url`. `400` "Cart is empty".
+2. ✅ (2026-12-03) "Pay" button → `POST /checkout` (Bearer token) → `201 { data: { orderId, url } }` → `window.location.href = url`. `400` "Cart is empty". Done as `useStartCheckout` (same mutation scope as cart changes; only `https:` addresses followed) + `PayButton` in the cart summary (busy until the page leaves; `pageshow` + `persisted` resets it after Back; test card hint in dev only). Checked: "Pay $99.96" → spinner → checkout.stripe.com (Sandbox) with the same 3 lines and $99.96; Back → page restored from bfcache, button "Pay $99.96" enabled again, still logged in.
 3. `/checkout/success` (path must be exactly this): read `session_id` from the URL → `GET /checkout/success?session_id=…` (public, no token). `200 { data: { orderId } }` paid → refetch cart + orders; `402` not paid; `404` unknown session; `400` missing/bad id. Safe to call twice (React StrictMode runs effects twice in dev).
 4. `/checkout/cancel` (exact path): "Payment cancelled, your cart is unchanged". No API call.
 5. `/orders` page (newest first, with items).

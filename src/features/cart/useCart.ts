@@ -43,7 +43,7 @@ export function cartTotals(lines: CartItem[]) {
  * last answer is always the newest cart. (It also kept quick taps safe while the backend
  * could lose an add sent at the same moment; that was fixed there on 2026-12-03.)
  */
-const cartMutation = { mutationKey: ['cart', 'change'], scope: { id: 'cart' } }
+export const cartMutation = { mutationKey: ['cart', 'change'], scope: { id: 'cart' } }
 
 /**
  * Add one unit of a product. The API answers with the whole updated cart, so the cache is
