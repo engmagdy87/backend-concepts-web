@@ -1,5 +1,6 @@
 import { Route, Routes } from 'react-router'
 import { Layout } from '@/app/Layout'
+import { LoginPage } from '@/features/auth/LoginPage'
 import { CatalogPage } from '@/features/catalog/CatalogPage'
 import { ProductPage } from '@/features/catalog/ProductPage'
 import { ComingSoonPage } from '@/pages/ComingSoonPage'
@@ -13,7 +14,8 @@ export function App() {
       <Route element={<Layout />}>
         <Route index element={<CatalogPage />} />
         <Route path="products/:id" element={<ProductPage />} />
-        <Route path="login" element={<ComingSoonPage title="Log in" chapter={3} />} />
+        <Route path="login" element={<LoginPage />} />
+        <Route path="signup" element={<ComingSoonPage title="Create an account" chapter={3} />} />
         <Route path="cart" element={<ComingSoonPage title="Your cart" chapter={4} />} />
         <Route path="orders" element={<ComingSoonPage title="My orders" chapter={5} />} />
         {import.meta.env.DEV && <Route path="styleguide" element={<StyleGuidePage />} />}

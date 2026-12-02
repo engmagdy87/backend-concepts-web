@@ -1,11 +1,12 @@
 import { Menu, ShoppingCart } from 'lucide-react'
 import { useState } from 'react'
 import { Link, NavLink } from 'react-router'
+import { AccountLinks } from '@/components/AccountLinks'
 import { Logo } from '@/components/Logo'
 import { MainNavLink } from '@/components/MainNavLink'
 import { MobileMenu } from '@/components/MobileMenu'
 import { ThemeSwitcher } from '@/components/ThemeSwitcher'
-import { mainLinks, navLinkClass } from '@/components/nav'
+import { mainLinks } from '@/components/nav'
 
 /** Until the cart chapter, the badge count is a placeholder. */
 const cartCount: number = 0
@@ -31,9 +32,7 @@ export function Header() {
           {/* The wrapper decides visibility, so it can't clash with the link's own display class */}
           <div className="hidden items-center gap-2 lg:flex">
             <ThemeSwitcher />
-            <NavLink to="/login" className={navLinkClass}>
-              Log in
-            </NavLink>
+            <AccountLinks />
           </div>
 
           <NavLink

@@ -17,16 +17,16 @@ Follow the shared workflow guide: https://github.com/engmagdy87/backend-concepts
 
 `chapter-<name>`, once per finished chapter, on the commit that finishes it (annotated tag + GitHub Release; see the workflow guide). Never `v1.0.0`, never move an old tag. Chapters (from `docs/PLAN.md`):
 
-| Chapter              | Tag                  | Status                |
-| -------------------- | -------------------- | --------------------- |
-| 0. Setup             | `chapter-setup`      | Released 2026-12-02   |
-| 1. API client        | `chapter-api-client` | Released 2026-12-02   |
-| 2. Catalog           | `chapter-catalog`    | Done, release pending |
-| 3. Auth              | `chapter-auth`       | —                     |
-| 4. Cart              | `chapter-cart`       | —                     |
-| 5. Checkout + orders | `chapter-checkout`   | —                     |
-| 6. Live updates      | `chapter-realtime`   | —                     |
-| 7. Deploy            | `chapter-deploy`     | —                     |
+| Chapter              | Tag                  | Status              |
+| -------------------- | -------------------- | ------------------- |
+| 0. Setup             | `chapter-setup`      | Released 2026-12-02 |
+| 1. API client        | `chapter-api-client` | Released 2026-12-02 |
+| 2. Catalog           | `chapter-catalog`    | Released 2026-12-02 |
+| 3. Auth              | `chapter-auth`       | In progress         |
+| 4. Cart              | `chapter-cart`       | —                   |
+| 5. Checkout + orders | `chapter-checkout`   | —                   |
+| 6. Live updates      | `chapter-realtime`   | —                   |
+| 7. Deploy            | `chapter-deploy`     | —                   |
 
 ## Facts
 

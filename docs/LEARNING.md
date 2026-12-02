@@ -2,6 +2,15 @@
 
 Notes on frontend concepts practiced in this repo. Newest entries first. Skip chores.
 
+## 2026-12-02 — Logging in from a browser
+
+- Two tokens, two places: the **access token** (15 min) lives only in memory and goes out as `Authorization: Bearer …` on every request (one `openapi-fetch` middleware); the **refresh token** (7 days) goes to `localStorage` so a reload can get a new access token. Trade-off: page scripts can read `localStorage`; an HttpOnly cookie is safer but needs the backend (later).
+- Send the token **only where it's needed**: an `Authorization` header turns a simple cross-origin GET into one that needs a CORS **preflight** (an extra `OPTIONS` request first), and shared caches won't store the answer. Public shop requests go without it; the list of protected endpoints matches the backend's OpenAPI `security` (20 operations). Checked in the network log: shop requests have no token and no preflight.
+- The session lives outside React (a tiny store) because the API client needs it too; components read it with `useSyncExternalStore`. The user's details come from `GET /auth/me` through TanStack Query like any other data.
+- Forms: `react-hook-form` handles the fields, `zod` the rules (the same library as the backend). Login only checks "both present", like the backend: a login form shouldn't teach the password policy.
+- Show the server's answer in plain words: 401 → "Invalid email or password" at the top of the form, a 400 field error next to its field, 429 → "too many tries", status 0 → "can't reach the server".
+- Logging out = forget locally **and** tell the server (`/auth/logout`), then drop every cached query that belonged to the user. Check it: the old refresh token is refused (401) afterwards.
+
 ## 2026-12-02 — A product page
 
 - **Reuse what's in the cache:** the list already has the product's title, price and photo, so `placeholderData` shows them at once while the detail request runs. Opening a product feels instant even on a slow network.

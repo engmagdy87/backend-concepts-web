@@ -1,9 +1,9 @@
 import { X } from 'lucide-react'
-import { NavLink } from 'react-router'
+import { AccountLinks } from '@/components/AccountLinks'
 import { Drawer } from '@/components/Drawer'
 import { Logo } from '@/components/Logo'
 import { MainNavLink } from '@/components/MainNavLink'
-import { mainLinks, navLinkClass } from '@/components/nav'
+import { mainLinks } from '@/components/nav'
 import { ThemeSwitcher } from '@/components/ThemeSwitcher'
 
 type MobileMenuProps = {
@@ -35,9 +35,9 @@ export function MobileMenu({ open, onClose }: MobileMenuProps) {
         </nav>
 
         <div className="mt-auto space-y-4 border-t border-line pt-4">
-          <NavLink to="/login" className={navLinkClass} onClick={onClose}>
-            Log in
-          </NavLink>
+          <div className="flex flex-col gap-1">
+            <AccountLinks onDone={onClose} />
+          </div>
           <div className="space-y-2">
             <p className="px-3 text-sm text-muted">Theme</p>
             <div className="flex [&>div]:w-full">

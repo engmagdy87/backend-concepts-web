@@ -150,11 +150,12 @@ Steps re-cut on 2026-12-02 into smaller pieces:
 
 ### 3. Auth — `chapter-auth`
 
-1. Signup and login forms (zod rules match the backend: email, password 8–72, names 1–100). Show the backend's 400 / 401 / 409 / 429 messages.
-2. Auth store: access token in memory, refresh token in `localStorage`, user from `GET /auth/me`.
-3. On app start: if a refresh token exists, call `/auth/refresh` to log in silently.
-4. On a 401: refresh **once** (all requests waiting share one refresh), retry, else log out. Always save the newest refresh token (rotation).
-5. Logout (`/auth/logout`), "log out everywhere" (`/auth/logout-all`), `RequireAuth` route guard that comes back to the page you wanted.
+Steps re-cut on 2026-12-02:
+
+1. ✅ (2026-12-02) Log in: `session.ts` (access token in memory, refresh token in `localStorage` key `nimble-refresh-token`), Bearer middleware on `api`, `useLogin` / `useMe` / `useLogout`, `/login` with react-hook-form + zod (email valid, password present; 400 field errors on fields, other errors in a top alert), return to `state.from`, `AccountLinks` ("Hi, first name" + Log out) in header and mobile menu, shared form styles (`src/components/form.ts`). Test user (local DB only): `nimble-fe-test@example.com` / `nimble-test-123`. Checked: empty form → two field errors, no request; wrong password → "Invalid email or password"; right password → home, header "Hi, Nimble", refresh token stored and no access token in storage; Log out → "Log in" back, storage cleared, server refuses the old refresh token (401); phone layout. Then (user request): eye button to show/hide the password (`PasswordInput`: `aria-label` Show/Hide password, `aria-pressed`, 44 px target); checked: toggles text/password, login still works. Then (user question): the token goes only to endpoints that need it (`needsLogin` in `client.ts`, same 20 operations as the backend's OpenAPI `security`); checked in the network log while logged in: `/auth/me` has `Authorization`, shop list/detail requests have none and no `OPTIONS` preflight.
+2. Stay logged in: restore on load from the refresh token; on a 401, refresh once (one shared refresh for parallel requests), retry, else log out; keep the newest refresh token (rotation); sync tabs (`storage` event) so two tabs don't reuse a spent token.
+3. Sign-up page (`/signup`): zod rules like the backend (email, password 8–72, names 1–100), 409 "email exists" on the field, then log in automatically.
+4. Log out everywhere (`/auth/logout-all`), `RequireAuth` for cart and orders with return-to.
 
 ### 4. Cart — `chapter-cart`
 
