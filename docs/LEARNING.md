@@ -2,6 +2,13 @@
 
 Notes on frontend concepts practiced in this repo. Newest entries first. Skip chores.
 
+## 2026-12-03 — Downloading a file that needs login
+
+- A plain `<a href>` can't send the `Authorization` header, so the app fetches the PDF itself (`parseAs: 'blob'`), makes an in-memory address (`URL.createObjectURL`), clicks a temporary `<a download>` and frees the memory after (`revokeObjectURL`). Errors still come back as JSON, so the usual messages work.
+- The server's file name (`Content-Disposition`) can't be read from another site unless the server allows it (`Access-Control-Expose-Headers`), so the app names the file itself.
+- `toISOString()` is the **UTC** date: at night it can be yesterday or tomorrow for the user. The test caught `2026-12-02` on the 3rd; `toLocaleDateString('en-CA')` gives the local `YYYY-MM-DD`.
+- The download shares the cart's mutation scope, so a quote asked for right after a tap waits until that change is saved, and never shows the old cart.
+
 ## 2026-12-03 — Changing the cart instantly (optimistic updates)
 
 - **Optimistic update:** change the cache first (`onMutate`), send the request, and if it fails put the saved copy back (`onError`). The number changes the moment you tap; the server's answer then replaces the guess. Checked: a forced failure showed 1 → 2 → 1 and a message.

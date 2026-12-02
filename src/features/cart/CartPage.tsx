@@ -1,10 +1,16 @@
-import { ImageOff, ShoppingBag, Trash2 } from 'lucide-react'
+import { FileDown, ImageOff, LoaderCircle, ShoppingBag, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import type { CartItem } from '@/api/schema'
 import { ErrorState } from '@/components/ErrorState'
 import { QuantityStepper } from '@/features/cart/QuantityStepper'
-import { type CartChange, cartTotals, useCart, useChangeCart } from '@/features/cart/useCart'
+import {
+  type CartChange,
+  cartTotals,
+  useCart,
+  useChangeCart,
+  useDownloadQuote,
+} from '@/features/cart/useCart'
 import { formatPrice } from '@/lib/format'
 import { imageSrc } from '@/lib/images'
 
@@ -70,6 +76,7 @@ function CartContents({ lines }: { lines: CartItem[] }) {
           </div>
         </dl>
         <p className="text-sm text-muted">Payment comes in chapter 5.</p>
+        <DownloadQuote />
         <ClearCart onClear={() => change({ type: 'clear' })} />
       </aside>
     </div>
@@ -118,6 +125,36 @@ function CartLine({ line, onChange }: { line: CartItem; onChange: (c: CartChange
         <p className="font-bold text-ink sm:text-right">{formatPrice(lineTotal)}</p>
       </div>
     </li>
+  )
+}
+
+/** A PDF of the cart (lines, totals) to save or share before paying */
+function DownloadQuote() {
+  const quote = useDownloadQuote()
+  return (
+    <div className="space-y-1">
+      <button
+        type="button"
+        onClick={() => quote.mutate()}
+        disabled={quote.isPending}
+        className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-primary px-4 font-semibold text-primary transition-colors hover:bg-page disabled:cursor-wait"
+      >
+        {quote.isPending ? (
+          <LoaderCircle
+            className="size-4 animate-spin motion-reduce:animate-none"
+            aria-hidden="true"
+          />
+        ) : (
+          <FileDown className="size-4" aria-hidden="true" />
+        )}
+        {quote.isPending ? 'Preparing quote…' : 'Download quote (PDF)'}
+      </button>
+      {quote.isError && (
+        <p role="alert" className="text-sm text-danger">
+          {quote.error.message}
+        </p>
+      )}
+    </div>
   )
 }
 

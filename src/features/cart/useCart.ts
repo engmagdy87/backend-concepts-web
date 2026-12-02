@@ -4,6 +4,7 @@ import { unwrap } from '@/api/errors'
 import { queryKeys } from '@/api/queryKeys'
 import type { CartItem } from '@/api/schema'
 import { useIsLoggedIn } from '@/features/auth/useAuth'
+import { saveFile } from '@/lib/download'
 
 /** The logged-in user's cart lines (none when logged out: guests have no cart) */
 export function useCart() {
@@ -126,6 +127,24 @@ export function useChangeCart() {
     onSettled: (_data, error) => {
       // After a failure among several clicks, ask the server what the cart really is
       if (error && isLastRunning()) void queryClient.invalidateQueries({ queryKey: queryKeys.cart })
+    },
+  })
+}
+
+/**
+ * Download the cart as a PDF quote (`GET /cart/quote`). It needs the token, so it goes
+ * through the API client (not a plain link) and is saved from memory. Same scope as the
+ * cart changes: a quote asked for right after a tap waits for that change to be saved.
+ */
+export function useDownloadQuote() {
+  return useMutation({
+    scope: cartMutation.scope,
+    mutationFn: async () => {
+      const pdf = await unwrap(api.GET('/cart/quote', { parseAs: 'blob' }))
+      // The backend names it "quote.pdf", but other sites can't read that header (CORS)
+      // Local date, YYYY-MM-DD (toISOString would give the UTC day, off by one at night)
+      const date = new Date().toLocaleDateString('en-CA')
+      saveFile(pdf, `nimble-quote-${date}.pdf`)
     },
   })
 }
