@@ -43,16 +43,69 @@ export function useLogin() {
   })
 }
 
-export function useLogout() {
+/** Sign-up worked but the automatic login didn't: the user should log in by hand */
+export class AccountCreatedError extends Error {
+  constructor() {
+    super('Your account was created. Please log in.')
+    this.name = 'AccountCreatedError'
+  }
+}
+
+export type SignupBody = { email: string; password: string; firstName: string; lastName: string }
+
+/**
+ * Create an account, then log in with the same email and password (sign-up answers with the
+ * new user, not with tokens).
+ */
+export function useSignup() {
+  return useMutation({
+    mutationFn: async (body: SignupBody) => {
+      await unwrap(api.POST('/auth/signup', { body }))
+      try {
+        const login = await unwrap(
+          api.POST('/auth/login', { body: { email: body.email, password: body.password } }),
+        )
+        return login.data
+      } catch {
+        // Rare: the account exists now, only the automatic login failed (e.g. network)
+        throw new AccountCreatedError()
+      }
+    },
+    onSuccess: (tokens) => setSession(tokens),
+  })
+}
+
+/** Forget the session in this browser and drop every cached query that belonged to the user */
+function useForgetUser() {
   const queryClient = useQueryClient()
   return () => {
-    const refreshToken = getRefreshToken()
-    // Tell the server this device's refresh token is dead; don't wait for (or fail on) the answer
-    if (refreshToken) void api.POST('/auth/logout', { body: { refreshToken } }).catch(() => {})
     clearSession()
-    // Forget everything that belonged to this user
     queryClient.removeQueries({ queryKey: queryKeys.me })
     queryClient.removeQueries({ queryKey: queryKeys.cart })
     queryClient.removeQueries({ queryKey: queryKeys.orders })
   }
+}
+
+/** Log out on this device */
+export function useLogout() {
+  const forget = useForgetUser()
+  return () => {
+    const refreshToken = getRefreshToken()
+    // Tell the server this device's refresh token is dead; don't wait for (or fail on) the answer
+    if (refreshToken) void api.POST('/auth/logout', { body: { refreshToken } }).catch(() => {})
+    forget()
+  }
+}
+
+/**
+ * Log out on every device (e.g. a lost phone): the server revokes all of this user's refresh
+ * tokens. Other devices keep working until their 15-minute access token runs out, then they
+ * can't refresh and are logged out.
+ */
+export function useLogoutEverywhere() {
+  const forget = useForgetUser()
+  return useMutation({
+    mutationFn: () => unwrap(api.POST('/auth/logout-all')),
+    onSettled: () => forget(),
+  })
 }

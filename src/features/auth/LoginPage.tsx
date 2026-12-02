@@ -4,8 +4,10 @@ import { useForm } from 'react-hook-form'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router'
 import { z } from 'zod'
 import { ApiError } from '@/api/errors'
-import { fieldErrorClass, inputClass, labelClass, primaryButtonClass } from '@/components/form'
+import { inputClass, primaryButtonClass } from '@/components/form'
+import { FormField } from '@/components/FormField'
 import { PasswordInput } from '@/components/PasswordInput'
+import { FormAlert } from '@/features/auth/FormAlert'
 import { useLogin, useSessionStatus } from '@/features/auth/useAuth'
 
 // Like the backend's login rules: only "both present". Old accounts may not meet newer
@@ -19,15 +21,20 @@ type LoginForm = z.infer<typeof loginSchema>
 export function LoginPage() {
   const status = useSessionStatus()
   const navigate = useNavigate()
+  const location = useLocation()
+  const state = location.state as { from?: string; email?: string } | null
   // Where to go after logging in: the page that sent us here, or the shop
-  const from = (useLocation().state as { from?: string } | null)?.from ?? '/'
+  const from = state?.from ?? '/'
   const login = useLogin()
   const {
     register,
     handleSubmit,
     setError,
     formState: { errors },
-  } = useForm<LoginForm>({ resolver: zodResolver(loginSchema) })
+  } = useForm<LoginForm>({
+    resolver: zodResolver(loginSchema),
+    defaultValues: { email: state?.email ?? '', password: '' },
+  })
 
   if (status === 'loggedIn' && !login.isSuccess) return <Navigate to={from} replace />
   if (status === 'restoring') return null
@@ -64,54 +71,27 @@ export function LoginPage() {
           <p className="text-muted">Welcome back to Nimble.</p>
         </div>
 
-        {formError && (
-          <p
-            role="alert"
-            className="rounded-lg border border-danger px-3 py-2 text-sm font-medium text-danger"
-          >
-            {formError}
-          </p>
-        )}
+        {formError && <FormAlert>{formError}</FormAlert>}
 
         <form onSubmit={onSubmit} noValidate className="space-y-4">
-          <div className="space-y-1">
-            <label htmlFor="login-email" className={labelClass}>
-              Email
-            </label>
-            <input
-              id="login-email"
-              type="email"
-              autoComplete="email"
-              inputMode="email"
-              aria-invalid={errors.email ? true : undefined}
-              aria-describedby={errors.email ? 'login-email-error' : undefined}
-              className={inputClass}
-              {...register('email')}
-            />
-            {errors.email && (
-              <p id="login-email-error" className={fieldErrorClass}>
-                {errors.email.message}
-              </p>
+          <FormField id="login-email" label="Email" error={errors.email?.message}>
+            {(field) => (
+              <input
+                {...field}
+                type="email"
+                autoComplete="email"
+                inputMode="email"
+                className={inputClass}
+                {...register('email')}
+              />
             )}
-          </div>
+          </FormField>
 
-          <div className="space-y-1">
-            <label htmlFor="login-password" className={labelClass}>
-              Password
-            </label>
-            <PasswordInput
-              id="login-password"
-              autoComplete="current-password"
-              aria-invalid={errors.password ? true : undefined}
-              aria-describedby={errors.password ? 'login-password-error' : undefined}
-              {...register('password')}
-            />
-            {errors.password && (
-              <p id="login-password-error" className={fieldErrorClass}>
-                {errors.password.message}
-              </p>
+          <FormField id="login-password" label="Password" error={errors.password?.message}>
+            {(field) => (
+              <PasswordInput {...field} autoComplete="current-password" {...register('password')} />
             )}
-          </div>
+          </FormField>
 
           <button type="submit" disabled={login.isPending} className={primaryButtonClass}>
             {login.isPending && (

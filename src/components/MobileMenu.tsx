@@ -36,7 +36,7 @@ export function MobileMenu({ open, onClose }: MobileMenuProps) {
 
         <div className="mt-auto space-y-4 border-t border-line pt-4">
           <div className="flex flex-col gap-1">
-            <AccountLinks onDone={onClose} />
+            <AccountLinks variant="menu" onDone={onClose} />
           </div>
           <div className="space-y-2">
             <p className="px-3 text-sm text-muted">Theme</p>

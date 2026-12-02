@@ -32,7 +32,7 @@ export function Header() {
           {/* The wrapper decides visibility, so it can't clash with the link's own display class */}
           <div className="hidden items-center gap-2 lg:flex">
             <ThemeSwitcher />
-            <AccountLinks />
+            <AccountLinks variant="header" />
           </div>
 
           <NavLink

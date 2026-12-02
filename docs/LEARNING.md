@@ -2,6 +2,22 @@
 
 Notes on frontend concepts practiced in this repo. Newest entries first. Skip chores.
 
+## 2026-12-03 — Protected pages and logging out everywhere
+
+- A **route guard** (`RequireAuth` around the cart and orders routes) has three answers: still restoring → wait; logged out → the login page with `state.from` so login comes back; logged in → the page.
+- Two "logged out" cases need different answers: **arrived** logged out → log in; **became** logged out on the page (Log out, or another tab) → the shop. The guard remembers that this visit was logged in, using React's "adjust state while rendering" pattern (a ref read during render is fragile, and the linter says so).
+- First attempt (navigate to the shop inside the Log out button) lost the race: the guard re-rendered on "logged out" before the navigation, and sent the user to login. Putting the decision in one place (the guard) fixed it and removed a duplicate list of protected paths.
+- "Log out on all devices" = `POST /auth/logout-all`: the server revokes every refresh token of the account. Other devices notice within 15 minutes (their access token runs out and the refresh fails). Checked with a second login from the command line: its token was refused (401).
+- A small dropdown (disclosure pattern): a button with `aria-expanded` + `aria-controls`, a panel that closes on Esc (focus back on the button), on a click outside and after choosing.
+
+## 2026-12-03 — A sign-up form
+
+- Check with the **same rules as the backend** (email, password 8–72, names 1–100) so most mistakes are caught before a request, but still handle the server's answer: it has the final say (409 "email taken" can only come from the database).
+- Put each error where the user looks: field problems under their field (`aria-invalid` + `aria-describedby` so screen readers read them), form-wide problems (429, offline) in one alert at the top.
+- A hint ("8 to 72 characters") shown before the mistake saves a round of errors; it's linked to the field the same way the error is.
+- Sign-up returns the new user, not tokens, so the app logs in right after with the same password. If that second step fails, say what happened ("account created, please log in") instead of a generic error.
+- When two forms repeat the same markup (label + input + error), extract it once (`FormField`); the second form got shorter and the first one more consistent.
+
 ## 2026-12-02 — Staying logged in (refresh tokens in the browser)
 
 - After a reload the in-memory access token is gone, but the refresh token in `localStorage` can buy a new pair. While that's running the session is **restoring**: show a quiet placeholder, not "Log in", or the header flickers.
