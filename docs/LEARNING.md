@@ -2,6 +2,14 @@
 
 Notes on frontend concepts practiced in this repo. Newest entries first. Skip chores.
 
+## 2026-12-02 — A product page
+
+- **Reuse what's in the cache:** the list already has the product's title, price and photo, so `placeholderData` shows them at once while the detail request runs. Opening a product feels instant even on a slow network.
+- Check the address before asking the API: `/products/abc` can't be a product, so it's "not found" without a request. A 404 from the API (unknown or draft product) gets the same page.
+- "Back to shop" should return to the **same list**: the card passes its address (page, sort, filters, search) in the link's `state`, and the product page links back to it. `key={id}` gives each product a fresh page.
+- The simple router mode keeps the old scroll position on a new page; a small effect on the path scrolls to the top.
+- Library limits show up in testing: `NavLink` drops `aria-current` when it decides it isn't active, so "Shop is current on /products/7" needed a plain `Link` marked by hand.
+
 ## 2026-12-02 — Search as you type (debounce)
 
 - **Debounce:** wait until typing pauses (300 ms) before searching. Typing "phone" sends one request instead of five, and results don't flicker through "p", "ph", "pho"…

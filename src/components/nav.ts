@@ -1,7 +1,8 @@
 // Links shared by the desktop header and the mobile menu.
 export const mainLinks = [
-  { to: '/', label: 'Shop', end: true },
-  { to: '/orders', label: 'My orders', end: false },
+  // Shop is also "current" on product pages (/products/7), which belong to the shop
+  { to: '/', label: 'Shop', end: true, alsoActiveOn: ['/products/'] },
+  { to: '/orders', label: 'My orders', end: false, alsoActiveOn: [] },
 ]
 
 /**

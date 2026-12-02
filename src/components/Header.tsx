@@ -2,6 +2,7 @@ import { Menu, ShoppingCart } from 'lucide-react'
 import { useState } from 'react'
 import { Link, NavLink } from 'react-router'
 import { Logo } from '@/components/Logo'
+import { MainNavLink } from '@/components/MainNavLink'
 import { MobileMenu } from '@/components/MobileMenu'
 import { ThemeSwitcher } from '@/components/ThemeSwitcher'
 import { mainLinks, navLinkClass } from '@/components/nav'
@@ -22,9 +23,7 @@ export function Header() {
         {/* Desktop: links inline. Below lg they move into the menu. */}
         <nav aria-label="Main" className="ml-6 hidden gap-1 lg:flex">
           {mainLinks.map((link) => (
-            <NavLink key={link.to} to={link.to} end={link.end} className={navLinkClass}>
-              {link.label}
-            </NavLink>
+            <MainNavLink key={link.to} link={link} />
           ))}
         </nav>
 

@@ -2,6 +2,7 @@ import { X } from 'lucide-react'
 import { NavLink } from 'react-router'
 import { Drawer } from '@/components/Drawer'
 import { Logo } from '@/components/Logo'
+import { MainNavLink } from '@/components/MainNavLink'
 import { mainLinks, navLinkClass } from '@/components/nav'
 import { ThemeSwitcher } from '@/components/ThemeSwitcher'
 
@@ -29,15 +30,7 @@ export function MobileMenu({ open, onClose }: MobileMenuProps) {
 
         <nav aria-label="Main" className="mt-6 flex flex-col gap-1">
           {mainLinks.map((link) => (
-            <NavLink
-              key={link.to}
-              to={link.to}
-              end={link.end}
-              className={navLinkClass}
-              onClick={onClose}
-            >
-              {link.label}
-            </NavLink>
+            <MainNavLink key={link.to} link={link} onClick={onClose} />
           ))}
         </nav>
 

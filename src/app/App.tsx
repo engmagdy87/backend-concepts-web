@@ -1,6 +1,7 @@
 import { Route, Routes } from 'react-router'
 import { Layout } from '@/app/Layout'
 import { CatalogPage } from '@/features/catalog/CatalogPage'
+import { ProductPage } from '@/features/catalog/ProductPage'
 import { ComingSoonPage } from '@/pages/ComingSoonPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 import { StyleGuidePage } from '@/pages/StyleGuidePage'
@@ -11,7 +12,7 @@ export function App() {
     <Routes>
       <Route element={<Layout />}>
         <Route index element={<CatalogPage />} />
-        <Route path="products/:id" element={<ComingSoonPage title="Product" chapter={2} />} />
+        <Route path="products/:id" element={<ProductPage />} />
         <Route path="login" element={<ComingSoonPage title="Log in" chapter={3} />} />
         <Route path="cart" element={<ComingSoonPage title="Your cart" chapter={4} />} />
         <Route path="orders" element={<ComingSoonPage title="My orders" chapter={5} />} />

@@ -1,8 +1,16 @@
-import { Outlet } from 'react-router'
+import { useEffect } from 'react'
+import { Outlet, useLocation } from 'react-router'
 import { Footer } from '@/components/Footer'
 import { Header } from '@/components/Header'
 
 export function Layout() {
+  // A new page starts at the top (the simple router mode doesn't do this by itself).
+  // Only the path counts: list options (?page, ?sort…) are handled by the shop page.
+  const { pathname } = useLocation()
+  useEffect(() => {
+    window.scrollTo({ top: 0 })
+  }, [pathname])
+
   return (
     <div className="flex min-h-dvh flex-col">
       {/* Keyboard users can jump past the header straight to the page */}

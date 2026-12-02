@@ -1,11 +1,13 @@
 import { ImageOff } from 'lucide-react'
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import type { Product } from '@/api/schema'
 import { formatPrice } from '@/lib/format'
 import { imageSrc } from '@/lib/images'
 
 export function ProductCard({ product }: { product: Product }) {
   const src = imageSrc(product.imageUrl)
+  // Remember this list's address (page, sort, filters, search) for the product page's Back link
+  const location = useLocation()
 
   return (
     <article className="group relative flex h-full flex-col overflow-hidden rounded-xl border border-line bg-surface transition-shadow hover:shadow-md">
@@ -30,7 +32,11 @@ export function ProductCard({ product }: { product: Product }) {
       <div className="flex flex-1 flex-col gap-2 p-3 sm:p-4">
         <h2 className="line-clamp-2 text-sm font-semibold sm:text-base">
           {/* The whole card is clickable: the link's ::after covers it */}
-          <Link to={`/products/${product.id}`} className="after:absolute after:inset-0">
+          <Link
+            to={`/products/${product.id}`}
+            state={{ from: location.pathname + location.search }}
+            className="after:absolute after:inset-0"
+          >
             {product.title}
           </Link>
         </h2>
