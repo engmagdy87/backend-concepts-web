@@ -1,7 +1,7 @@
 import { LogOut, UserRound } from 'lucide-react'
 import { NavLink } from 'react-router'
 import { navLinkClass } from '@/components/nav'
-import { useIsLoggedIn, useLogout, useMe } from '@/features/auth/useAuth'
+import { useLogout, useMe, useSessionStatus } from '@/features/auth/useAuth'
 
 type AccountLinksProps = {
   /** Called after a link or button is used (the mobile menu closes itself) */
@@ -10,11 +10,16 @@ type AccountLinksProps = {
 
 /** Logged out: "Log in". Logged in: the user's first name and "Log out". */
 export function AccountLinks({ onDone }: AccountLinksProps) {
-  const isLoggedIn = useIsLoggedIn()
+  const status = useSessionStatus()
   const me = useMe()
   const logout = useLogout()
 
-  if (!isLoggedIn) {
+  // Checking a saved login after a page load: a quiet placeholder, not a "Log in" that flips
+  if (status === 'restoring') {
+    return <span className="skeleton inline-block h-6 w-24 rounded" aria-hidden="true" />
+  }
+
+  if (status === 'loggedOut') {
     return (
       <NavLink to="/login" className={navLinkClass} onClick={onDone}>
         Log in

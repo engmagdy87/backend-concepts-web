@@ -2,6 +2,15 @@
 
 Notes on frontend concepts practiced in this repo. Newest entries first. Skip chores.
 
+## 2026-12-02 — Staying logged in (refresh tokens in the browser)
+
+- After a reload the in-memory access token is gone, but the refresh token in `localStorage` can buy a new pair. While that's running the session is **restoring**: show a quiet placeholder, not "Log in", or the header flickers.
+- When the access token expires mid-use, the API answers **401**. The client then refreshes once and repeats the request (a middleware keeps a copy of the request, because a body can be read only once). The user never notices.
+- **One refresh, not ten:** requests that fail together must share a single refresh. Rotation makes each refresh token single-use, and the backend treats a reused token (after a 10 s grace) as theft and logs out every device.
+- Tabs share `localStorage`, so they must not refresh at the same moment with the same token. The **Web Locks API** (`navigator.locks.request`) makes them take turns; each reads the newest token inside the lock. The `storage` event tells other tabs about logins and logouts.
+- If a refresh fails because the network is down, keep the token (it may still be good) but act logged out; if the server says 401, the login is over: clear it.
+- Testing trap: importing a module by hand in DevTools can give you a **second copy** of it (Vite adds `?t=` to hot-updated files), so a test can change the wrong copy and "pass". Import the exact URL the app uses, and confirm with the network log.
+
 ## 2026-12-02 — Logging in from a browser
 
 - Two tokens, two places: the **access token** (15 min) lives only in memory and goes out as `Authorization: Bearer …` on every request (one `openapi-fetch` middleware); the **refresh token** (7 days) goes to `localStorage` so a reload can get a new access token. Trade-off: page scripts can read `localStorage`; an HttpOnly cookie is safer but needs the backend (later).

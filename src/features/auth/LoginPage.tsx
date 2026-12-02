@@ -6,7 +6,7 @@ import { z } from 'zod'
 import { ApiError } from '@/api/errors'
 import { fieldErrorClass, inputClass, labelClass, primaryButtonClass } from '@/components/form'
 import { PasswordInput } from '@/components/PasswordInput'
-import { useIsLoggedIn, useLogin } from '@/features/auth/useAuth'
+import { useLogin, useSessionStatus } from '@/features/auth/useAuth'
 
 // Like the backend's login rules: only "both present". Old accounts may not meet newer
 // password rules, and a login form shouldn't teach the password policy.
@@ -17,7 +17,7 @@ const loginSchema = z.object({
 type LoginForm = z.infer<typeof loginSchema>
 
 export function LoginPage() {
-  const isLoggedIn = useIsLoggedIn()
+  const status = useSessionStatus()
   const navigate = useNavigate()
   // Where to go after logging in: the page that sent us here, or the shop
   const from = (useLocation().state as { from?: string } | null)?.from ?? '/'
@@ -29,7 +29,8 @@ export function LoginPage() {
     formState: { errors },
   } = useForm<LoginForm>({ resolver: zodResolver(loginSchema) })
 
-  if (isLoggedIn && !login.isSuccess) return <Navigate to={from} replace />
+  if (status === 'loggedIn' && !login.isSuccess) return <Navigate to={from} replace />
+  if (status === 'restoring') return null
 
   const onSubmit = handleSubmit((values) =>
     login.mutate(values, {

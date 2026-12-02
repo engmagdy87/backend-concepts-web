@@ -1,12 +1,17 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useSyncExternalStore } from 'react'
 import { api } from '@/api/client'
-import { unwrap } from '@/api/errors'
+import { ApiError, unwrap } from '@/api/errors'
 import { queryKeys } from '@/api/queryKeys'
 import { clearSession, getRefreshToken, sessionStore, setSession } from '@/features/auth/session'
 
+/** 'restoring' (checking a saved login after a page load), 'loggedIn' or 'loggedOut' */
+export function useSessionStatus() {
+  return useSyncExternalStore(sessionStore.subscribe, sessionStore.getStatus)
+}
+
 export function useIsLoggedIn() {
-  return useSyncExternalStore(sessionStore.subscribe, sessionStore.isLoggedIn)
+  return useSessionStatus() === 'loggedIn'
 }
 
 /** The logged-in user (GET /auth/me), or undefined when logged out */
@@ -14,7 +19,15 @@ export function useMe() {
   const isLoggedIn = useIsLoggedIn()
   const me = useQuery({
     queryKey: queryKeys.me,
-    queryFn: () => unwrap(api.GET('/auth/me')),
+    queryFn: async () => {
+      try {
+        return await unwrap(api.GET('/auth/me'))
+      } catch (error) {
+        // The account was deleted while we were logged in: end the session
+        if (error instanceof ApiError && error.status === 404) clearSession()
+        throw error
+      }
+    },
     select: (response) => response.data,
     enabled: isLoggedIn,
     staleTime: 5 * 60_000,
