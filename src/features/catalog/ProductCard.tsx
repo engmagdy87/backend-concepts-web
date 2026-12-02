@@ -1,6 +1,7 @@
 import { ImageOff } from 'lucide-react'
 import { Link, useLocation } from 'react-router'
 import type { Product } from '@/api/schema'
+import { AddToCartButton } from '@/features/cart/AddToCartButton'
 import { formatPrice } from '@/lib/format'
 import { imageSrc } from '@/lib/images'
 
@@ -40,7 +41,10 @@ export function ProductCard({ product }: { product: Product }) {
             {product.title}
           </Link>
         </h2>
-        <p className="mt-auto font-bold text-ink sm:text-lg">{formatPrice(product.price)}</p>
+        <div className="mt-auto flex items-center justify-between gap-2">
+          <p className="font-bold text-ink sm:text-lg">{formatPrice(product.price)}</p>
+          <AddToCartButton productId={product.id} productTitle={product.title} variant="icon" />
+        </div>
       </div>
     </article>
   )

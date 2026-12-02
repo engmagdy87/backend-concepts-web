@@ -15,11 +15,13 @@ export function useProduct(id: number) {
     queryFn: () => unwrap(api.GET('/shop/products/{id}', { params: { path: { id } } })),
     select: (response) => response.data,
     placeholderData: () => {
+      // Only the cached lists (['products', 'list', …]): other product pages hold one product,
+      // not an array
       const lists = queryClient.getQueriesData<{ data: Product[] }>({
-        queryKey: queryKeys.products.all,
+        queryKey: queryKeys.products.lists,
       })
       for (const [, list] of lists) {
-        const product = list?.data?.find((p) => p.id === id)
+        const product = Array.isArray(list?.data) ? list.data.find((p) => p.id === id) : undefined
         if (product) return { data: product }
       }
       return undefined

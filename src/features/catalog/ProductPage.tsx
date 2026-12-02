@@ -2,6 +2,7 @@ import { ArrowLeft, ImageOff } from 'lucide-react'
 import { Link, useLocation, useParams } from 'react-router'
 import { ApiError } from '@/api/errors'
 import { ErrorState } from '@/components/ErrorState'
+import { ProductCartControl } from '@/features/cart/ProductCartControl'
 import { useProduct } from '@/features/catalog/useProduct'
 import { formatPrice } from '@/lib/format'
 import { imageSrc } from '@/lib/images'
@@ -34,7 +35,8 @@ function ProductDetails({ id }: { id: number }) {
   const src = data ? imageSrc(data.imageUrl) : null
 
   return (
-    <article className="space-y-6">
+    // pb-24 on phones: room for the fixed "Add to cart" bar at the bottom
+    <article className="space-y-6 pb-24 md:pb-0">
       {data && <title>{`${data.title} · Nimble`}</title>}
       <Link
         to={from}
@@ -70,6 +72,10 @@ function ProductDetails({ id }: { id: number }) {
             <>
               <h1 className="text-2xl font-bold sm:text-3xl">{data.title}</h1>
               <p className="text-2xl font-bold text-ink">{formatPrice(data.price)}</p>
+              {/* Tablet and desktop: under the price */}
+              <div className="hidden md:block">
+                <ProductCartControl productId={data.id} productTitle={data.title} layout="inline" />
+              </div>
               <div className="space-y-2 border-t border-line pt-4">
                 <h2 className="font-semibold">Description</h2>
                 <p className="leading-relaxed whitespace-pre-line text-ink">{data.description}</p>
@@ -87,6 +93,17 @@ function ProductDetails({ id }: { id: number }) {
           </p>
         </div>
       </div>
+      {/* Phones: price + Add to cart in a bar fixed to the bottom, always in thumb reach */}
+      {data && (
+        <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur md:hidden">
+          <div className="flex items-center gap-3">
+            <p className="shrink-0 text-lg font-bold text-ink">{formatPrice(data.price)}</p>
+            <div className="flex-1">
+              <ProductCartControl productId={data.id} productTitle={data.title} layout="bar" />
+            </div>
+          </div>
+        </div>
+      )}
     </article>
   )
 }

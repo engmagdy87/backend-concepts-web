@@ -162,8 +162,8 @@ Steps re-cut on 2026-12-02:
 Steps re-cut on 2026-12-03:
 
 1. ✅ (2026-12-03) Cart page + header badge: `useCart` (`GET /cart`, only when logged in) and `cartTotals` (in cents), `CartPage` with lines (photo, linked title, price each, qty, line total), summary (items, subtotal; sticky on desktop), skeleton, error and empty states; header badge = sum of quantities (`99+` cap). Checked with the test user's cart (5 ×2, 7, 31 added through the API): 3 lines, $19.98 + $49.99 + $199.99 = $269.96, badge "Cart, 4 items"; desktop and phone layouts.
-2. "Add to cart" on product cards and the product page; logged out → login, then back.
-3. +1 / −1 / clear on the cart page, updating at once (optimistic, rolled back on error).
+2. ✅ (2026-12-03) `useAddToCart` (`POST /cart/items`, answer written into the cart cache), `AddToCartButton` (`icon` on cards above the card link; `full` on the product page, in a fixed bottom bar on phones with safe-area padding), Adding… / Added (2 s) / error states, hidden status for screen readers, logged out → `/login` with `from`. Fixed on the way: `useProduct` placeholder searched every `['products']` query and crashed on cached single products → now only `queryKeys.products.lists` with an array check. Checked: product page add 4 → 5 and card add 5 → 6 (card click stays on the shop), no extra `GET /cart` after adding; product A then B opens without errors; logged out: badge 0, Add → `/login` (from `/products/7`) → back on `/products/7`; phone bottom bar.
+3. ✅ (2026-12-03) +1 / −1 / clear on the cart page: `useChangeCart` (`POST /cart/items`, `DELETE /cart/items`, `DELETE /cart`), optimistic (`cancelQueries`, guess in `onMutate`, rollback in `onError`), all cart mutations share key `['cart', 'change']` and `scope: { id: 'cart' }` so requests run one at a time, only the last answer is written to the cache; `QuantityStepper` (bin icon at 1), `ClearCart` with a confirm step (focus on "Yes, clear"); an error message above the lines; the page keeps a loaded cart when a refetch fails. Found: the backend loses an add when two arrive together (read-then-write) → fixed by the backend agent the same day (10 parallel adds → 10); the scope stays so answers arrive in order. Checked: 3 fast + → 5, 6, 7, 8 on screen, no jump back, 8 after reload; 4 fast − → 4; bin removes the iPhone line at once; subtotal $109.94 right; forced 401 → 1 → 2 → 1 + message, cart still shown; Clear → empty at once and after reload; card adds (2+1+1) → badge 4; phone layout. Then (user request): show what's in the cart in the shop: `useCartQuantity`, `QuantityStepper` moved to its own file, `ProductCartControl` on the product page (Add to cart when 0; otherwise the stepper, plus a "Go to cart" button in the phone bar only: the header icon covers larger screens; focus moves to + after adding), count badge on the card button (label "Add one more …, 2 in cart"). Checked: cards show "1" on the three products in the cart; palette page shows the stepper, + → 2 and header 4; phone: Chanel Add → stepper with focus on +, header 5; bin → "Add to cart" back, header 4. Go to cart fits the 360 px bar (no overflow); desktop shows no cart link.
 4. Download the quote PDF (`GET /cart/quote` with the token → file download).
 
 ### 5. Checkout + orders — `chapter-checkout`
@@ -194,6 +194,8 @@ Steps re-cut on 2026-12-03:
 ## Later (on purpose)
 
 Admin area (products, image upload, users), PWA / installable app, tests (Vitest + Testing Library + MSW, then Playwright), refresh token in an HttpOnly cookie + CSRF, SSR / Next.js, accessibility audit, i18n.
+
+Known gap (found 2026-12-03): a reload while a refresh is in flight loses the rotated refresh token (the server already used the old one; the page is gone before it saves the new one), so the next load sends the old token, gets 401 and logs out. Rare for real users; the HttpOnly cookie above fixes it (the browser stores the new token itself).
 
 ## Working rules
 

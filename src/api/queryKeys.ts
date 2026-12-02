@@ -12,6 +12,7 @@ export const queryKeys = {
   health: ['health'] as const,
   products: {
     all: ['products'] as const,
+    lists: ['products', 'list'] as const,
     list: (query: ProductListQuery) => ['products', 'list', query] as const,
     detail: (id: number) => ['products', 'detail', id] as const,
   },

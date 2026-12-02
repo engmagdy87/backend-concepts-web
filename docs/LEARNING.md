@@ -2,6 +2,26 @@
 
 Notes on frontend concepts practiced in this repo. Newest entries first. Skip chores.
 
+## 2026-12-03 — Changing the cart instantly (optimistic updates)
+
+- **Optimistic update:** change the cache first (`onMutate`), send the request, and if it fails put the saved copy back (`onError`). The number changes the moment you tap; the server's answer then replaces the guess. Checked: a forced failure showed 1 → 2 → 1 and a message.
+- `cancelQueries` before the guess: a `GET /cart` already on its way would land after it and put the old number back.
+- **Fast taps found a backend bug:** 3 quick "+" sent 3 requests, all answered 201, but only 2 were saved. The server reads the quantity and writes it back + 1; two requests at the same moment both write "4" (a _lost update_). The backend agent fixed it (10 adds at once → 10). The app also sends cart changes **one at a time** (TanStack `scope: { id: 'cart' }`). The screen still updates at once, because only the requests wait in line.
+- With requests in a line, only the **last** answer is written into the cache (`isMutating(...) === 1`): an earlier answer doesn't know about the taps still waiting, and would make the number jump back for a moment.
+- If a refetch fails while a cart is already on screen, keep showing it (data first, then error) instead of swapping the whole page for an error box.
+- **Show state where the decision is made:** the shop only said "Add to cart", even for something already in it. A small hook (`useCartQuantity`) reads the one cart query, so the card badge, the product page stepper, the cart page and the header can't disagree. The stepper moved into its own component (`QuantityStepper`) to be reused.
+- "View cart" next to the stepper was redundant on desktop (the header icon is right there and common shops don't do it). On phones the bottom bar is where the thumb is, so it keeps a **Go to cart** button there, the spot where **Checkout** can go later.
+- When a button replaces itself (Add → stepper), focus falls to the page; moving it to the new + keeps keyboard users in place.
+- A destructive action gets a second click ("Remove every item?"), with focus moved to the answer so keyboard users can reply at once. At quantity 1, "−" becomes a bin icon so removing the line is no surprise.
+
+## 2026-12-03 — Add to cart
+
+- The API answers an add with the **whole new cart**, so the app puts that answer straight into the cache (`setQueryData`): the badge and cart page update at once, with no second request (checked in the network log).
+- A button inside a card that is one big link: give the button `relative z-10` so it sits above the link's full-size `::after`, or the click opens the product instead of adding.
+- Feedback in three states: "Adding…" (button disabled, so no double add), "Added" for 2 s, or an error under the button. An icon-only button's label doesn't change, so a hidden `role="status"` line tells screen readers "… added to cart".
+- On phones the main action lives in a bar fixed to the bottom (thumb reach), with `env(safe-area-inset-bottom)` for phones with a home bar, and the page gets bottom padding so the bar never covers content.
+- A bug from chapter 2 showed up only now: a query-key prefix (`['products']`) matched more than intended (single products too). Narrower keys (`['products', 'list']`) and a type check fixed it. Testing new features walks old paths in new orders.
+
 ## 2026-12-03 — Showing the cart
 
 - One query (`['cart']`) feeds both the cart page and the header badge, so they can never disagree; it's only enabled when logged in (guests have no cart).

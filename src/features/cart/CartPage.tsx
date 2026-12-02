@@ -1,8 +1,10 @@
-import { ImageOff, ShoppingBag } from 'lucide-react'
+import { ImageOff, ShoppingBag, Trash2 } from 'lucide-react'
+import { useState } from 'react'
 import { Link } from 'react-router'
 import type { CartItem } from '@/api/schema'
 import { ErrorState } from '@/components/ErrorState'
-import { cartTotals, useCart } from '@/features/cart/useCart'
+import { QuantityStepper } from '@/features/cart/QuantityStepper'
+import { type CartChange, cartTotals, useCart, useChangeCart } from '@/features/cart/useCart'
 import { formatPrice } from '@/lib/format'
 import { imageSrc } from '@/lib/images'
 
@@ -14,14 +16,17 @@ export function CartPage() {
       <title>Your cart · Nimble</title>
       <h1 className="text-3xl font-bold">Your cart</h1>
 
-      {cart.isPending ? (
-        <CartSkeleton />
+      {/* A cart already on screen stays there if a later refetch fails */}
+      {cart.data ? (
+        cart.data.length === 0 ? (
+          <EmptyCart />
+        ) : (
+          <CartContents lines={cart.data} />
+        )
       ) : cart.isError ? (
         <ErrorState message={cart.error.message} onRetry={() => cart.refetch()} />
-      ) : cart.data.length === 0 ? (
-        <EmptyCart />
       ) : (
-        <CartContents lines={cart.data} />
+        <CartSkeleton />
       )}
     </section>
   )
@@ -29,15 +34,25 @@ export function CartPage() {
 
 function CartContents({ lines }: { lines: CartItem[] }) {
   const { subtotal, count } = cartTotals(lines)
+  // One mutation for the whole page: its error shows once, above the lines
+  const changeCart = useChangeCart()
+  const change = (c: CartChange) => changeCart.mutate(c)
 
   return (
     // Phones: lines, then the summary. Desktop: lines left, summary right (sticky)
     <div className="grid gap-6 lg:grid-cols-[1fr_20rem] lg:items-start">
-      <ul className="divide-y divide-line rounded-xl border border-line bg-surface">
-        {lines.map((line) => (
-          <CartLine key={line.id} line={line} />
-        ))}
-      </ul>
+      <div className="space-y-3">
+        {changeCart.isError && (
+          <p role="alert" className="rounded-lg border border-danger px-4 py-3 text-sm text-danger">
+            Your cart couldn't be updated: {changeCart.error.message} The cart shows what's saved.
+          </p>
+        )}
+        <ul className="divide-y divide-line rounded-xl border border-line bg-surface">
+          {lines.map((line) => (
+            <CartLine key={line.id} line={line} onChange={change} />
+          ))}
+        </ul>
+      </div>
 
       <aside
         aria-label="Order summary"
@@ -55,12 +70,13 @@ function CartContents({ lines }: { lines: CartItem[] }) {
           </div>
         </dl>
         <p className="text-sm text-muted">Payment comes in chapter 5.</p>
+        <ClearCart onClear={() => change({ type: 'clear' })} />
       </aside>
     </div>
   )
 }
 
-function CartLine({ line }: { line: CartItem }) {
+function CartLine({ line, onChange }: { line: CartItem; onChange: (c: CartChange) => void }) {
   const { product } = line
   const src = imageSrc(product.imageUrl)
   const lineTotal = (Math.round(product.price * 100) * line.quantity) / 100
@@ -91,13 +107,58 @@ function CartLine({ line }: { line: CartItem }) {
           >
             {product.title}
           </Link>
-          <p className="text-sm text-muted">
-            {formatPrice(product.price)} each · Qty {line.quantity}
-          </p>
+          <p className="text-sm text-muted">{formatPrice(product.price)} each</p>
+          <QuantityStepper
+            quantity={line.quantity}
+            productTitle={product.title}
+            onAdd={() => onChange({ type: 'add', productId: product.id })}
+            onRemove={() => onChange({ type: 'remove', productId: product.id })}
+          />
         </div>
         <p className="font-bold text-ink sm:text-right">{formatPrice(lineTotal)}</p>
       </div>
     </li>
+  )
+}
+
+/** Two clicks on purpose: emptying the cart can't be undone */
+function ClearCart({ onClear }: { onClear: () => void }) {
+  const [confirming, setConfirming] = useState(false)
+
+  if (!confirming) {
+    return (
+      <button
+        type="button"
+        onClick={() => setConfirming(true)}
+        className="inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm font-medium text-danger hover:bg-page"
+      >
+        <Trash2 className="size-4" aria-hidden="true" />
+        Clear cart
+      </button>
+    )
+  }
+  return (
+    <div className="space-y-2 rounded-lg border border-danger p-3">
+      <p className="text-sm font-medium text-ink">Remove every item from your cart?</p>
+      <div className="flex gap-2">
+        <button
+          type="button"
+          // Focus lands here so a keyboard user can answer at once
+          autoFocus
+          onClick={onClear}
+          className="min-h-11 flex-1 rounded-lg bg-danger px-3 text-sm font-semibold text-on-danger"
+        >
+          Yes, clear
+        </button>
+        <button
+          type="button"
+          onClick={() => setConfirming(false)}
+          className="min-h-11 flex-1 rounded-lg border border-line px-3 text-sm font-semibold text-ink hover:bg-page"
+        >
+          Keep items
+        </button>
+      </div>
+    </div>
   )
 }
 
