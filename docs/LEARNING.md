@@ -2,6 +2,14 @@
 
 Notes on frontend concepts practiced in this repo. Newest entries first. Skip chores.
 
+## 2026-12-03 — Getting ready to deploy
+
+- A React app is just files after `yarn build`; any static host with a CDN serves it, no server of our own.
+- **SPA fallback:** `/products/5` doesn't exist as a file. The host must answer with `index.html` so React Router can draw the page. Cloudflare Pages does this by itself when there's no `404.html`.
+- File names with a content hash (`index-BtKeal0V.js`) can be cached "forever" (`immutable`): a new build gives new names. `index.html` itself is never cached long, so it always points to the newest files.
+- Splitting libraries into a `vendor` file: users download it once and keep it while only our code changes between deploys.
+- `VITE_*` values are baked into the build: the production API URL is in the files, so it must never be a secret.
+
 ## 2026-12-03 — Live updates: news → fresh data
 
 - The socket says _what_ changed, never the new data: the handler only calls `invalidateQueries`, and TanStack Query refetches over HTTP. Queries on screen refetch at once; the others are marked old and refetch when shown. One source of truth (the API), and guests never see an unpublished product through the socket.

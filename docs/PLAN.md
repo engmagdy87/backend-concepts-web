@@ -181,7 +181,7 @@ Steps re-cut on 2026-12-03:
 
 ### 7. Deploy — `chapter-deploy`
 
-1. Static host (Cloudflare Pages or Netlify, free); SPA fallback so `/products/5` loads on reload.
+1. Static host (Cloudflare Pages or Netlify, free); SPA fallback so `/products/5` loads on reload. **Decided (2026-12-03):** Cloudflare Pages as a Direct Upload project via Wrangler; GitHub Actions deploys after the checks pass (needs `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets). Repo ready: `public/_headers`, `vendor` chunk, no `404.html` (Pages' SPA mode).
 2. `VITE_API_URL` is already the Railway URL (`.env.production`); add the frontend URL to the backend's `CORS_ORIGIN` and `FRONTEND_URL` in Railway.
 
 ## Backend changes this needs

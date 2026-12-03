@@ -62,7 +62,7 @@ Styling is Tailwind CSS 4. The colors are theme tokens in `src/index.css` (`bg-p
 
 ### Pages and layout
 
-React Router (`src/app/App.tsx`) puts every page inside `Layout` (header, main, footer). Below 1024 px the header shows the logo, cart and a menu button that opens a slide-in menu (`src/components/MobileMenu.tsx`, a native `<dialog>`). Shop, product pages, Log in, Sign up and Cart work (the cart updates at once when you tap − / + / Clear, and downloads a PDF quote), and paying goes through Stripe's test checkout and back to a confirmation page; My orders lists every order with its items and Paid / Not paid status; a live connection to the server (Socket.IO) shows its state in the footer; unknown addresses show the 404 page. In `yarn dev`, `/styleguide` shows every color pair, button and badge.
+React Router (`src/app/App.tsx`) puts every page inside `Layout` (header, main, footer). Below 1024 px the header shows the logo, cart and a menu button that opens a slide-in menu (`src/components/MobileMenu.tsx`, a native `<dialog>`). Shop, product pages, Log in, Sign up and Cart work (the cart updates at once when you tap − / + / Clear, and downloads a PDF quote), and paying goes through Stripe's test checkout and back to a confirmation page; My orders lists every order with its items and Paid / Not paid status; a live connection to the server (Socket.IO) refreshes products, cart and orders when they change elsewhere and shows its state in the footer; unknown addresses show the 404 page. In `yarn dev`, `/styleguide` shows every color pair, button and badge.
 
 ### Dark theme
 
@@ -73,3 +73,19 @@ Light and dark follow the device setting. The switch in the header (or the mobil
 The shop is **Nimble**. The logo is the `Logo` component (`src/components/Logo.tsx`): an inline SVG bag with a tangerine bolt plus the name in Poppins; `tone="dark"` for plum or dark backgrounds. Source SVGs and what each one is for: [`brand/`](brand/README.md). After changing them, run `yarn icons` to rebuild the favicon, iPhone and manifest icons in `public/`.
 
 Imports from `src` use the `@/` alias: `import App from '@/App.tsx'`.
+
+## Deploy (Cloudflare Pages)
+
+The site is static files (`yarn build` → `dist/`), served by Cloudflare Pages. It is uploaded with Cloudflare's CLI, **Wrangler** (a "Direct Upload" project, not connected to Git in Cloudflare): every push to `main` will deploy from GitHub Actions after the checks pass (being set up), so a commit that fails CI never goes live.
+
+By hand (after `npx wrangler login` once):
+
+```bash
+npx wrangler pages project create nimble-shop --production-branch main   # once
+yarn build && npx wrangler pages deploy dist --project-name nimble-shop
+```
+
+- The API address is the Railway URL from `.env.production`, built into the files; nothing secret is needed to build.
+- **Reloads on `/products/5`, `/orders`, …** work because there's no `404.html`: Pages then serves `index.html` for unknown paths, and React Router shows the page (or its own 404).
+- `public/_headers`: built files (`/assets/*`, names with a content hash) are cached for a year; basic security headers on every response.
+- The backend must allow the site's address: add it to `CORS_ORIGIN` (HTTP and socket) and set `FRONTEND_URL` (where Stripe returns) in Railway.

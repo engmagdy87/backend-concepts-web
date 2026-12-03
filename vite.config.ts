@@ -16,4 +16,15 @@ export default defineConfig({
     strictPort: true,
   },
   preview: { port: 3000, strictPort: true },
+  build: {
+    rolldownOptions: {
+      output: {
+        // Libraries (React, TanStack Query, Socket.IO, …) in their own file: they change less
+        // often than our code, so after a deploy browsers usually keep that file cached
+        codeSplitting: {
+          groups: [{ name: 'vendor', test: /node_modules/ }],
+        },
+      },
+    },
+  },
 })
