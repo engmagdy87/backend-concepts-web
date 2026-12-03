@@ -2,6 +2,14 @@
 
 Notes on frontend concepts practiced in this repo. Newest entries first. Skip chores.
 
+## 2026-12-03 — Coming back from Stripe
+
+- Stripe's redirect only says "the user came back", not "they paid": the page asks the backend (`GET /checkout/success?session_id=…`), which checks with Stripe and only then marks the order paid and empties the cart. Never trust the URL alone.
+- A **query**, not a mutation: asking "is this paid?" twice is safe (the backend only changes a still-`pending` order), so React running effects twice in development, a reload or a second tab can't double anything. Checked: reload → same answer, still order #5.
+- After the answer, **invalidate** the cart and orders: the server changed them, so our cached copies are old. The header badge went from 4 to nothing on its own.
+- One page, several honest answers: paid, not paid yet (`402`, "Check again"), unknown (`404`), a broken link (no `cs_…` id: no request at all), server unreachable (retry). Each says what happened to the cart.
+- The endpoint is public, so the request goes without a token and needs no CORS preflight.
+
 ## 2026-12-03 — Paying with Stripe Checkout
 
 - **Hosted checkout:** the app never sees card details. `POST /checkout` turns the cart into a `pending` order and returns a Stripe address; the browser goes there (`window.location.assign`) and Stripe sends it back to `/checkout/success` or `/checkout/cancel`. Less to secure, and Stripe handles cards, wallets and 3-D Secure.

@@ -6,6 +6,7 @@ import { SignupPage } from '@/features/auth/SignupPage'
 import { CartPage } from '@/features/cart/CartPage'
 import { CatalogPage } from '@/features/catalog/CatalogPage'
 import { ProductPage } from '@/features/catalog/ProductPage'
+import { CheckoutSuccessPage } from '@/features/checkout/CheckoutSuccessPage'
 import { ComingSoonPage } from '@/pages/ComingSoonPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 import { StyleGuidePage } from '@/pages/StyleGuidePage'
@@ -19,6 +20,8 @@ export function App() {
         <Route path="products/:id" element={<ProductPage />} />
         <Route path="login" element={<LoginPage />} />
         <Route path="signup" element={<SignupPage />} />
+        {/* Stripe returns here: the path must stay exactly so (FRONTEND_URL on the backend) */}
+        <Route path="checkout/success" element={<CheckoutSuccessPage />} />
         {/* Logged-in users only */}
         <Route element={<RequireAuth />}>
           <Route path="cart" element={<CartPage />} />
