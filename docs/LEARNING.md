@@ -2,6 +2,14 @@
 
 Notes on frontend concepts practiced in this repo. Newest entries first. Skip chores.
 
+## 2026-12-03 — Continuous deploy
+
+- CI checks, CD ships: one workflow, two jobs. `deploy` has `needs: check`, so a red check means nothing goes live.
+- Deploy the build that was checked (upload it as an artifact, download it in `deploy`), not a second build that could differ.
+- `if: github.event_name == 'push' && github.ref == 'refs/heads/main'`: pull requests (also from forks) never get the secrets or deploy.
+- `concurrency` with `cancel-in-progress: false`: two quick pushes deploy one after the other, never at the same time.
+- An API token with only the permissions it needs (edit Workers), stored as a GitHub secret; the workflow file only names it.
+
 ## 2026-12-03 — Getting ready to deploy
 
 - A React app is just files after `yarn build`; any static host with a CDN serves it, no server of our own.

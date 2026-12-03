@@ -32,7 +32,7 @@ Calls go through TanStack Query: `useQuery({ queryKey: queryKeys…, queryFn: ()
 
 ### CI
 
-[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on every push to `main` and every pull request: Node from `.nvmrc`, Yarn 4 via corepack, `yarn install --immutable`, `format:check`, `lint`, `typecheck`, `build`, and `yarn npm audit` (packages that reach the browser, high/critical only). Results are on the repo's **Actions** tab and as ✅ / ❌ next to each commit. Run the same scripts locally before pushing.
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on every push to `main` and every pull request (on `main` it then deploys; see Deploy): Node from `.nvmrc`, Yarn 4 via corepack, `yarn install --immutable`, `format:check`, `lint`, `typecheck`, `build`, and `yarn npm audit` (packages that reach the browser, high/critical only). Results are on the repo's **Actions** tab and as ✅ / ❌ next to each commit. Run the same scripts locally before pushing.
 
 ### Which API the app calls
 
@@ -78,7 +78,7 @@ Imports from `src` use the `@/` alias: `import App from '@/App.tsx'`.
 
 Live: **https://nimble-shop.backend-concepts-web.workers.dev**
 
-The site is static files (`yarn build` → `dist/`), served from Cloudflare's CDN as a Worker with static assets (Cloudflare's current home for what used to be Pages; no server code of ours runs there). Settings: [`wrangler.jsonc`](wrangler.jsonc). Wrangler (Cloudflare's CLI) is a dev dependency; every push to `main` will deploy from GitHub Actions after the checks pass (being set up), so a commit that fails CI never goes live.
+The site is static files (`yarn build` → `dist/`), served from Cloudflare's CDN as a Worker with static assets (Cloudflare's current home for what used to be Pages; no server code of ours runs there). Settings: [`wrangler.jsonc`](wrangler.jsonc). Wrangler (Cloudflare's CLI) is a dev dependency; every push to `main` deploys from GitHub Actions (job `deploy` in [`ci.yml`](.github/workflows/ci.yml)) after the checks pass, using the very build that was checked, so a commit that fails CI never goes live. Pull requests are checked but not deployed. The job needs two repo secrets: `CLOUDFLARE_API_TOKEN` (Cloudflare → My Profile → API Tokens → template **Edit Cloudflare Workers**) and `CLOUDFLARE_ACCOUNT_ID`.
 
 By hand (after `yarn wrangler login` once):
 
