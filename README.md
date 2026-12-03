@@ -78,11 +78,11 @@ Imports from `src` use the `@/` alias: `import App from '@/App.tsx'`.
 
 The site is static files (`yarn build` → `dist/`), served by Cloudflare Pages. It is uploaded with Cloudflare's CLI, **Wrangler** (a "Direct Upload" project, not connected to Git in Cloudflare): every push to `main` will deploy from GitHub Actions after the checks pass (being set up), so a commit that fails CI never goes live.
 
-By hand (after `npx wrangler login` once):
+By hand (after `yarn wrangler login` once; Wrangler is a dev dependency):
 
 ```bash
-npx wrangler pages project create nimble-shop --production-branch main   # once
-yarn build && npx wrangler pages deploy dist --project-name nimble-shop
+yarn wrangler pages project create nimble-shop --production-branch main   # once
+yarn build && yarn wrangler pages deploy dist --project-name nimble-shop
 ```
 
 - The API address is the Railway URL from `.env.production`, built into the files; nothing secret is needed to build.
