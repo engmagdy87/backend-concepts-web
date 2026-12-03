@@ -2,6 +2,13 @@
 
 Notes on frontend concepts practiced in this repo. Newest entries first. Skip chores.
 
+## 2026-12-03 — My orders
+
+- An order is a **snapshot**: title and price are copied at checkout, so a later price change or a deleted product (`productId: null`, no link then) never rewrites history.
+- Dates come as UTC text (`2026-12-03T00:04:00Z`); `Intl.DateTimeFormat` shows them in the user's own time zone and language style ("Dec 3, 2026, 2:04 AM"), and `<time dateTime=…>` keeps the exact value for machines.
+- Status needs words, not only color: "Paid" / "Not paid" badges (color helps, but color-blind users and screen readers get the text), plus one sentence for unpaid orders so "Not paid" doesn't look like a problem.
+- The success page already invalidated `['orders']`, so after paying, My orders is fresh without a reload.
+
 ## 2026-12-03 — Coming back from Stripe
 
 - Stripe's redirect only says "the user came back", not "they paid": the page asks the backend (`GET /checkout/success?session_id=…`), which checks with Stripe and only then marks the order paid and empties the cart. Never trust the URL alone.

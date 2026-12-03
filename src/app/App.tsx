@@ -8,7 +8,7 @@ import { CatalogPage } from '@/features/catalog/CatalogPage'
 import { ProductPage } from '@/features/catalog/ProductPage'
 import { CheckoutCancelPage } from '@/features/checkout/CheckoutCancelPage'
 import { CheckoutSuccessPage } from '@/features/checkout/CheckoutSuccessPage'
-import { ComingSoonPage } from '@/pages/ComingSoonPage'
+import { OrdersPage } from '@/features/orders/OrdersPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 import { StyleGuidePage } from '@/pages/StyleGuidePage'
 
@@ -27,7 +27,7 @@ export function App() {
         {/* Logged-in users only */}
         <Route element={<RequireAuth />}>
           <Route path="cart" element={<CartPage />} />
-          <Route path="orders" element={<ComingSoonPage title="My orders" chapter={5} />} />
+          <Route path="orders" element={<OrdersPage />} />
         </Route>
         {import.meta.env.DEV && <Route path="styleguide" element={<StyleGuidePage />} />}
         <Route path="*" element={<NotFoundPage />} />

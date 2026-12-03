@@ -62,7 +62,7 @@ Styling is Tailwind CSS 4. The colors are theme tokens in `src/index.css` (`bg-p
 
 ### Pages and layout
 
-React Router (`src/app/App.tsx`) puts every page inside `Layout` (header, main, footer). Below 1024 px the header shows the logo, cart and a menu button that opens a slide-in menu (`src/components/MobileMenu.tsx`, a native `<dialog>`). Shop, product pages, Log in, Sign up and Cart work (the cart updates at once when you tap − / + / Clear, and downloads a PDF quote), and paying goes through Stripe's test checkout and back to a confirmation page; My orders is a placeholder until chapter 5; unknown addresses show the 404 page. In `yarn dev`, `/styleguide` shows every color pair, button and badge.
+React Router (`src/app/App.tsx`) puts every page inside `Layout` (header, main, footer). Below 1024 px the header shows the logo, cart and a menu button that opens a slide-in menu (`src/components/MobileMenu.tsx`, a native `<dialog>`). Shop, product pages, Log in, Sign up and Cart work (the cart updates at once when you tap − / + / Clear, and downloads a PDF quote), and paying goes through Stripe's test checkout and back to a confirmation page; My orders lists every order with its items and Paid / Not paid status; unknown addresses show the 404 page. In `yarn dev`, `/styleguide` shows every color pair, button and badge.
 
 ### Dark theme
 
