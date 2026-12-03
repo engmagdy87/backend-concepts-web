@@ -2,6 +2,16 @@
 
 Notes on frontend concepts practiced in this repo. Newest entries first. Skip chores.
 
+## 2026-12-03 — A live connection (Socket.IO)
+
+- **HTTP for asking, a socket for news.** The app still loads everything over HTTP; the socket only carries "something changed" from the server, which HTTP can't do without asking again and again (polling).
+- A browser can't add an `Authorization` header to a socket, so the token goes in the handshake: `io(url, { auth })`. Passing `auth` as a **function** means every reconnect sends the token as it is right then, not the one from page load.
+- The server checks the token **only at connect**. So the socket must reconnect when the _person_ changes (login → joins the private room, logout → leaves it), but not when the access token is merely refreshed.
+- `autoConnect: false` + connect after the saved login is restored: otherwise the first connection would be a guest and be thrown away a moment later.
+- A refused handshake (expired token) is not retried by Socket.IO (`socket.active` is false); a lost network is. So: refresh once, then connect again.
+- Socket.IO starts with HTTP long-polling and upgrades to a WebSocket; in the Network tab that's the `socket.io/?EIO=4&transport=polling` requests, then a `websocket` one.
+- `useSyncExternalStore` lets React read a value that lives outside React (the socket status) without copying it into state.
+
 ## 2026-12-03 — My orders
 
 - An order is a **snapshot**: title and price are copied at checkout, so a later price change or a deleted product (`productId: null`, no link then) never rewrites history.
