@@ -1,0 +1,13 @@
+// Cloudflare Workers settings for the Nimble site (static files only, no server code).
+// Deploy: yarn build && yarn wrangler deploy
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "nimble-shop",
+  "compatibility_date": "2026-12-03",
+  "assets": {
+    // What `yarn build` produces; public/_headers inside it sets cache and security headers
+    "directory": "./dist",
+    // /products/5, /orders, … have no file: answer with index.html and let React Router draw the page
+    "not_found_handling": "single-page-application",
+  },
+}

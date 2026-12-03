@@ -5,7 +5,9 @@ Notes on frontend concepts practiced in this repo. Newest entries first. Skip ch
 ## 2026-12-03 — Getting ready to deploy
 
 - A React app is just files after `yarn build`; any static host with a CDN serves it, no server of our own.
-- **SPA fallback:** `/products/5` doesn't exist as a file. The host must answer with `index.html` so React Router can draw the page. Cloudflare Pages does this by itself when there's no `404.html`.
+- **SPA fallback:** `/products/5` doesn't exist as a file. The host must answer with `index.html` so React Router can draw the page. On Cloudflare that's `"not_found_handling": "single-page-application"` in `wrangler.jsonc`.
+- Cloudflare Pages is now part of Workers: a "Worker with static assets" serves files from the CDN with no server code. A new `*.workers.dev` subdomain needs a few minutes for its HTTPS certificate (the TLS handshake fails until then).
+- Read what a CLI changed: `wrangler pages project create` also edited `package.json`, `vite.config.ts` and more. `git status` / `git diff` before committing caught it.
 - File names with a content hash (`index-BtKeal0V.js`) can be cached "forever" (`immutable`): a new build gives new names. `index.html` itself is never cached long, so it always points to the newest files.
 - Splitting libraries into a `vendor` file: users download it once and keep it while only our code changes between deploys.
 - `VITE_*` values are baked into the build: the production API URL is in the files, so it must never be a secret.

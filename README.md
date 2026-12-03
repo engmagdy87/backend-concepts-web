@@ -74,18 +74,19 @@ The shop is **Nimble**. The logo is the `Logo` component (`src/components/Logo.t
 
 Imports from `src` use the `@/` alias: `import App from '@/App.tsx'`.
 
-## Deploy (Cloudflare Pages)
+## Deploy (Cloudflare Workers, static assets)
 
-The site is static files (`yarn build` → `dist/`), served by Cloudflare Pages. It is uploaded with Cloudflare's CLI, **Wrangler** (a "Direct Upload" project, not connected to Git in Cloudflare): every push to `main` will deploy from GitHub Actions after the checks pass (being set up), so a commit that fails CI never goes live.
+Live: **https://nimble-shop.backend-concepts-web.workers.dev**
 
-By hand (after `yarn wrangler login` once; Wrangler is a dev dependency):
+The site is static files (`yarn build` → `dist/`), served from Cloudflare's CDN as a Worker with static assets (Cloudflare's current home for what used to be Pages; no server code of ours runs there). Settings: [`wrangler.jsonc`](wrangler.jsonc). Wrangler (Cloudflare's CLI) is a dev dependency; every push to `main` will deploy from GitHub Actions after the checks pass (being set up), so a commit that fails CI never goes live.
+
+By hand (after `yarn wrangler login` once):
 
 ```bash
-yarn wrangler pages project create nimble-shop --production-branch main   # once
-yarn build && yarn wrangler pages deploy dist --project-name nimble-shop
+yarn build && yarn wrangler deploy
 ```
 
 - The API address is the Railway URL from `.env.production`, built into the files; nothing secret is needed to build.
-- **Reloads on `/products/5`, `/orders`, …** work because there's no `404.html`: Pages then serves `index.html` for unknown paths, and React Router shows the page (or its own 404).
+- **Reloads on `/products/5`, `/orders`, …** work because of `"not_found_handling": "single-page-application"`: a path with no file gets `index.html`, and React Router shows the page (or its own 404).
 - `public/_headers`: built files (`/assets/*`, names with a content hash) are cached for a year; basic security headers on every response.
-- The backend must allow the site's address: add it to `CORS_ORIGIN` (HTTP and socket) and set `FRONTEND_URL` (where Stripe returns) in Railway.
+- The backend must allow the site's address: it's in `CORS_ORIGIN` (HTTP and socket) and `FRONTEND_URL` (where Stripe returns) in Railway.
