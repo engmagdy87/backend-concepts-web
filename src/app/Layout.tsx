@@ -2,8 +2,12 @@ import { useEffect } from 'react'
 import { Outlet, useLocation } from 'react-router'
 import { Footer } from '@/components/Footer'
 import { Header } from '@/components/Header'
+import { Toaster } from '@/components/Toaster'
+import { useLiveUpdates } from '@/realtime/useLiveUpdates'
 
 export function Layout() {
+  useLiveUpdates()
+
   // A new page starts at the top (the simple router mode doesn't do this by itself).
   // Only the path counts: list options (?page, ?sort…) are handled by the shop page.
   const { pathname } = useLocation()
@@ -25,6 +29,7 @@ export function Layout() {
         <Outlet />
       </main>
       <Footer />
+      <Toaster />
     </div>
   )
 }

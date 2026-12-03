@@ -177,7 +177,7 @@ Steps re-cut on 2026-12-03:
 ### 6. Live updates — `chapter-realtime`
 
 1. ✅ (2026-12-03) `socket.io-client` to `VITE_API_URL`, `auth: { token }`; reconnect with the new token after a refresh or login/logout. Done as `src/realtime/socket.ts` (one socket, `autoConnect: false`, `auth` as a function so reconnects send the current token; reconnects when the person changes, not on a token refresh; a refused handshake refreshes once and retries) and a footer `LiveStatus`. Checked: connects after `/auth/refresh` (one connection); logout → new guest handshake `40{}`; login → new connection after `/auth/login`; footer shows "Live updates on".
-2. `products:changed` → refetch product queries. `order:paid` → toast + refetch orders.
+2. ✅ (2026-12-03) `products:changed` → refetch product queries. `order:paid` → toast + refetch orders. Done as `useLiveUpdates` in the Layout (invalidate products + cart / orders + cart; toast except on the success page; refetch after an automatic reconnect; no cart refetch while a cart change is saving) and a small `Toaster`. Checked: a real test payment (order #10) in one tab turned it Paid and cleared the cart badge in a second tab on My orders without a reload; no toast on the success page; toast look and close button. `products:changed` not yet seen live (needs an admin change): check it with Postman.
 
 ### 7. Deploy — `chapter-deploy`
 

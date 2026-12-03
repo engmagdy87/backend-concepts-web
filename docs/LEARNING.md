@@ -2,6 +2,15 @@
 
 Notes on frontend concepts practiced in this repo. Newest entries first. Skip chores.
 
+## 2026-12-03 — Live updates: news → fresh data
+
+- The socket says _what_ changed, never the new data: the handler only calls `invalidateQueries`, and TanStack Query refetches over HTTP. Queries on screen refetch at once; the others are marked old and refetch when shown. One source of truth (the API), and guests never see an unpublished product through the socket.
+- Query keys from general to specific pay off here: `['products']` refreshes every list _and_ every product page in one call.
+- News sent while the connection is down is **lost** (Socket.IO doesn't replay it). So after an automatic reconnect (the manager's `reconnect` event, not `connect`, which also fires on the first connect and on login), refetch what could have changed.
+- Two tabs of one user both get `order:paid` (the server sends it to the user's room, every socket of that user is in it). The tab on the success page skips the toast: it already says thank you.
+- Don't let a refresh race a save: while a cart change is being sent, skip the live cart refetch; the change refetches when it ends.
+- A toast is a `role="status"` region that's always in the page (a live region added together with its text is often not read out). It pauses while hovered or focused (WCAG: enough time to read).
+
 ## 2026-12-03 — A live connection (Socket.IO)
 
 - **HTTP for asking, a socket for news.** The app still loads everything over HTTP; the socket only carries "something changed" from the server, which HTTP can't do without asking again and again (polling).
