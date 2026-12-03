@@ -13,7 +13,9 @@ export function SortSelect({ value, onChange }: SortSelectProps) {
       {/* Hidden on phones to fit one row; screen readers still read it */}
       <span className="sr-only text-muted sm:not-sr-only">Sort by</span>
       <span className="relative">
+        {/* name: the browser can match it to the page's form data (and stops warning) */}
         <select
+          name="sort"
           value={value}
           onChange={(event) => onChange(event.target.value as SortOption)}
           className="min-h-11 appearance-none rounded-lg border border-muted bg-surface py-2 pr-9 pl-3 font-medium text-ink"

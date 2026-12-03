@@ -25,8 +25,8 @@ Follow the shared workflow guide: https://github.com/engmagdy87/backend-concepts
 | 3. Auth              | `chapter-auth`       | Released 2026-12-03 |
 | 4. Cart              | `chapter-cart`       | Released 2026-12-03 |
 | 5. Checkout + orders | `chapter-checkout`   | Released 2026-12-03 |
-| 6. Live updates      | `chapter-realtime`   | In progress         |
-| 7. Deploy            | `chapter-deploy`     | —                   |
+| 6. Live updates      | `chapter-realtime`   | Released 2026-12-03 |
+| 7. Deploy            | `chapter-deploy`     | Released 2026-12-03 |
 
 ## Facts
 

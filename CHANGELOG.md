@@ -60,4 +60,5 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Fixed
 
 - Opening a second product page could crash (`list.data.find is not a function`): the instant display looked through every cached product query, including single products; it now only looks at product lists
+- The shop's **Sort by** dropdown had no `name`, so Chrome warned "A form field element should have an id or name attribute"; it's now `name="sort"` (every other field already had one)
 - The cart page no longer swaps a cart already on screen for an error box when a background refresh fails
