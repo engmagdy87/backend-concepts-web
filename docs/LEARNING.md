@@ -9,6 +9,7 @@ Notes on frontend concepts practiced in this repo. Newest entries first. Skip ch
 - After the answer, **invalidate** the cart and orders: the server changed them, so our cached copies are old. The header badge went from 4 to nothing on its own.
 - One page, several honest answers: paid, not paid yet (`402`, "Check again"), unknown (`404`), a broken link (no `cs_…` id: no request at all), server unreachable (retry). Each says what happened to the cart.
 - The endpoint is public, so the request goes without a token and needs no CORS preflight.
+- Cancelling needs no request: Stripe's Back link simply opens `/checkout/cancel`, and the cart was never touched (the server only empties it after a confirmed payment). The page's job is reassurance: nothing charged, cart unchanged, a way back.
 
 ## 2026-12-03 — Paying with Stripe Checkout
 
