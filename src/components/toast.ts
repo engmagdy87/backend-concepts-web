@@ -5,7 +5,11 @@ export type Toast = {
   id: number
   title: string
   text?: string
+  /** success (default): green check; error: red warning; info: neutral */
+  tone?: 'success' | 'error' | 'info'
   link?: { to: string; label: string }
+  /** A button, e.g. "Undo": runs onClick and closes the message */
+  action?: { label: string; onClick: () => void }
 }
 
 let toasts: Toast[] = []

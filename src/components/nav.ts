@@ -5,8 +5,17 @@ export const mainLinks = [
   { to: '/orders', label: 'My orders', end: false, alsoActiveOn: [] },
 ]
 
-/** Added after the main links, only for admins (see useIsAdmin) */
+/** Added after the shop's links, only for admins (see useIsAdmin) */
 export const adminLink = { to: '/admin', label: 'Admin', end: false, alsoActiveOn: [] }
+
+/** Inside /admin the header becomes a dashboard: these replace the shop's links */
+export const adminLinks = [
+  { to: '/admin', label: 'Home', end: true, alsoActiveOn: [] },
+  { to: '/admin/products', label: 'Products', end: false, alsoActiveOn: [] },
+  { to: '/admin/orders', label: 'Orders', end: false, alsoActiveOn: [] },
+]
+
+export type NavItem = (typeof mainLinks)[number]
 
 /**
  * NavLink classes. The current page (aria-current="page") is plum, semibold and underlined

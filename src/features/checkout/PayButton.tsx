@@ -5,7 +5,14 @@ import { useStartCheckout } from '@/features/checkout/useCheckout'
 import { formatPrice } from '@/lib/format'
 
 /** Starts Stripe Checkout. Stays busy after success: the browser is leaving for Stripe. */
-export function PayButton({ subtotal }: { subtotal: number }) {
+export function PayButton({
+  subtotal,
+  blocked = false,
+}: {
+  subtotal: number
+  /** Something in the cart can't be bought: the summary explains, the button waits */
+  blocked?: boolean
+}) {
   const checkout = useStartCheckout()
   const busy = checkout.isPending || checkout.isSuccess
   const { reset } = checkout
@@ -20,14 +27,20 @@ export function PayButton({ subtotal }: { subtotal: number }) {
     return () => window.removeEventListener('pageshow', onPageShow)
   }, [reset])
 
+  // A failed attempt's message (e.g. 409 "no longer available") belongs to that cart: once the
+  // cart changes, or the summary explains why paying is blocked, it would only repeat or mislead
+  useEffect(() => {
+    reset()
+  }, [subtotal, blocked, reset])
+
   return (
     <div className="space-y-2">
       <button
         type="button"
         onClick={() => checkout.mutate()}
-        disabled={busy}
+        disabled={busy || blocked}
         aria-busy={busy}
-        className={`${primaryButtonClass} min-h-12 whitespace-nowrap disabled:cursor-wait`}
+        className={`${primaryButtonClass} min-h-12 whitespace-nowrap ${blocked ? 'disabled:cursor-not-allowed disabled:opacity-50' : 'disabled:cursor-wait'}`}
       >
         {busy ? (
           <>

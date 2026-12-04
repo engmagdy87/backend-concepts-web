@@ -663,7 +663,7 @@ export interface paths {
       }
       requestBody?: never
       responses: {
-        /** @description Cart items (empty list if none) */
+        /** @description Cart items (empty list if none). Lines whose product was hidden later stay, with `product.isPublished: false`; checkout is refused (409) until they are removed. */
         200: {
           headers: {
             [name: string]: unknown
@@ -736,7 +736,7 @@ export interface paths {
     put?: never
     /**
      * Add one unit
-     * @description Adds 1 of this product. Send it again to add more.
+     * @description Adds 1 of this product. Send it again to add more. Refused (404) for a hidden product, also when it's already in the cart.
      */
     post: {
       parameters: {
@@ -953,6 +953,15 @@ export interface paths {
         }
         /** @description No token, or an invalid or expired one */
         401: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': components['schemas']['Message']
+          }
+        }
+        /** @description Some items are no longer available. Remove them from your cart to continue. (A product in the cart was hidden after it was added; no order or Stripe page is made.) */
+        409: {
           headers: {
             [name: string]: unknown
           }
@@ -1876,7 +1885,10 @@ export interface paths {
       }
     }
     post?: never
-    /** Delete a user */
+    /**
+     * Delete a user
+     * @description Also deletes their cart and refresh tokens. Their orders stay (sales history), with `userId: null` and `user: null` in the admin order list.
+     */
     delete: {
       parameters: {
         query?: never
@@ -1941,6 +1953,138 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/admin/orders': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * List every user's orders
+     * @description Newest first, with their items and the buyer. Paged like the product lists: `page` (≥ 1, default 1), `limit` (1–50, default 10). `status` = `pending` | `paid` (leave out for all). `meta.totalItems` counts only the matching orders.
+     */
+    get: {
+      parameters: {
+        query?: {
+          page?: number
+          limit?: number
+          status?: 'pending' | 'paid'
+        }
+        header?: never
+        path?: never
+        cookie?: never
+      }
+      requestBody?: never
+      responses: {
+        /** @description One page of orders */
+        200: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': {
+              data: components['schemas']['AdminOrder'][]
+              meta: components['schemas']['PageMeta']
+            }
+          }
+        }
+        /** @description Invalid query (zod) */
+        400: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': components['schemas']['ValidationError']
+          }
+        }
+        /** @description No token, or an invalid or expired one */
+        401: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': components['schemas']['Message']
+          }
+        }
+        /** @description Logged in, but not an admin */
+        403: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': components['schemas']['Message']
+          }
+        }
+      }
+    }
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/admin/stats': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Dashboard numbers
+     * @description Number of orders, number paid, and money taken (sum of paid totals). Always over every order, also those of deleted users.
+     */
+    get: {
+      parameters: {
+        query?: never
+        header?: never
+        path?: never
+        cookie?: never
+      }
+      requestBody?: never
+      responses: {
+        /** @description The numbers */
+        200: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': {
+              data: components['schemas']['OrderStats']
+            }
+          }
+        }
+        /** @description No token, or an invalid or expired one */
+        401: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': components['schemas']['Message']
+          }
+        }
+        /** @description Logged in, but not an admin */
+        403: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': components['schemas']['Message']
+          }
+        }
+      }
+    }
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
 }
 export type webhooks = Record<string, never>
 export interface components {
@@ -1965,7 +2109,7 @@ export interface components {
       isPublished: boolean
     }
     /**
-     * @description Counts only the products that match the filters and search.
+     * @description Counts only the items that match the filters and search.
      * @example {
      *       "totalItems": 40,
      *       "currentPage": 2,
@@ -2049,6 +2193,41 @@ export interface components {
       price: number
       quantity: number
     }
+    /** @description An order as in `GET /orders`, plus the buyer. */
+    AdminOrder: {
+      id: number
+      /** @description null if the user was deleted (the order stays) */
+      userId: number | null
+      /** @enum {string} */
+      status: 'pending' | 'paid'
+      total: number
+      /** Format: date-time */
+      createdAt: string
+      items: components['schemas']['OrderItem'][]
+      /** @description The buyer; null if the user was deleted */
+      user: components['schemas']['OrderBuyer'] | null
+    }
+    OrderBuyer: {
+      id: number
+      firstName: string
+      lastName: string
+      email: string
+    }
+    /**
+     * @example {
+     *       "orders": 12,
+     *       "paidOrders": 9,
+     *       "revenue": 1234.5
+     *     }
+     */
+    OrderStats: {
+      /** @description All orders (pending and paid) */
+      orders: number
+      /** @description Paid orders */
+      paidOrders: number
+      /** @description Sum of the paid orders' totals */
+      revenue: number
+    }
   }
   responses: never
   parameters: never
@@ -2064,5 +2243,8 @@ export type User = components['schemas']['User']
 export type CartItem = components['schemas']['CartItem']
 export type Order = components['schemas']['Order']
 export type OrderItem = components['schemas']['OrderItem']
+export type AdminOrder = components['schemas']['AdminOrder']
+export type OrderBuyer = components['schemas']['OrderBuyer']
+export type OrderStats = components['schemas']['OrderStats']
 export type $defs = Record<string, never>
 export type operations = Record<string, never>

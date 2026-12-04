@@ -1,10 +1,199 @@
-/** Admin product list. Step 1 only proves the route, guard and layout; the table comes in step 2. */
+import { ImageOff } from 'lucide-react'
+import { useEffect } from 'react'
+import type { Product } from '@/api/schema'
+import { ErrorState } from '@/components/ErrorState'
+import { FilterTabs } from '@/components/FilterTabs'
+import { Pagination } from '@/components/Pagination'
+import { SortSelect } from '@/components/SortSelect'
+import {
+  adminSortOptions,
+  statusOptions,
+  toAdminProductQuery,
+  useAdminProductParams,
+} from '@/features/admin/adminProductParams'
+import { PublishSwitch } from '@/features/admin/PublishSwitch'
+import { useAdminProducts } from '@/features/admin/useAdminProducts'
+import { useForbidden } from '@/features/admin/useForbidden'
+import { SearchBox } from '@/features/catalog/SearchBox'
+import { formatPrice } from '@/lib/format'
+import { imageSrc } from '@/lib/images'
+import { AdminOnlyPage } from '@/pages/AdminOnlyPage'
+
+const PAGE_SIZE = 20
+
+/** Every product, drafts included: search, Published / Drafts filter, sort and pages */
 export function AdminProductsPage() {
+  const { params, update } = useAdminProductParams()
+  const products = useAdminProducts(toAdminProductQuery(params, PAGE_SIZE))
+  const loadingNewList = products.isPending || products.isPlaceholderData
+  const filtered = params.q !== undefined || params.status !== 'all'
+
+  const forbidden = useForbidden(products.error)
+
+  useEffect(() => {
+    window.scrollTo({ top: 0 })
+  }, [params.page])
+
+  if (forbidden) return <AdminOnlyPage />
+
   return (
-    <section className="space-y-2">
+    <section className="space-y-6">
       <title>Products · Admin · Nimble</title>
-      <h1 className="text-3xl font-bold">Products</h1>
-      <p className="text-muted">The product table comes in the next step.</p>
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h1 className="text-3xl font-bold">Products</h1>
+        {products.data && (
+          <p className="text-muted" aria-live="polite">
+            {products.data.meta.totalItems}{' '}
+            {products.data.meta.totalItems === 1 ? 'product' : 'products'}
+            {params.q && ` for “${params.q}”`}
+          </p>
+        )}
+      </div>
+
+      <div className="space-y-4">
+        <SearchBox value={params.q ?? ''} onSearch={(q, options) => update({ q }, options)} />
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <FilterTabs
+            label="Show"
+            value={params.status}
+            options={statusOptions}
+            onChange={(status) => update({ status })}
+          />
+          <SortSelect
+            value={params.sort}
+            options={adminSortOptions}
+            onChange={(sort) => update({ sort })}
+          />
+        </div>
+      </div>
+
+      <p className="sr-only" role="status">
+        {loadingNewList ? 'Loading products…' : ''}
+      </p>
+
+      {loadingNewList ? (
+        <ListSkeleton />
+      ) : products.isError ? (
+        <ErrorState message={products.error.message} onRetry={() => products.refetch()} />
+      ) : products.data.data.length === 0 ? (
+        <div className="space-y-4 rounded-xl border border-line bg-surface py-12 text-center">
+          <p className="text-muted">{filtered ? 'No products match.' : 'No products yet.'}</p>
+          {filtered && (
+            <button
+              type="button"
+              onClick={() => update({ q: undefined, status: 'all' })}
+              className="min-h-11 font-semibold text-primary underline underline-offset-4"
+            >
+              Show all products
+            </button>
+          )}
+        </div>
+      ) : (
+        <>
+          <ProductTable products={products.data.data} />
+          <ProductCards products={products.data.data} />
+          <Pagination meta={products.data.meta} />
+        </>
+      )}
     </section>
+  )
+}
+
+function Thumb({ product, size }: { product: Product; size: string }) {
+  const src = imageSrc(product.imageUrl)
+  return (
+    // Photos have white backgrounds, so the frame stays white in both themes (like the shop)
+    <div className={`${size} shrink-0 overflow-hidden rounded-lg border border-line bg-white`}>
+      {src ? (
+        <img src={src} alt="" loading="lazy" className="size-full object-contain p-1" />
+      ) : (
+        <div className="flex size-full items-center justify-center text-muted">
+          <ImageOff className="size-5" aria-label="No photo" />
+        </div>
+      )}
+    </div>
+  )
+}
+
+/** Tablets and up: a real table (screen readers can move by row and column) */
+function ProductTable({ products }: { products: Product[] }) {
+  return (
+    <div className="hidden overflow-hidden rounded-xl border border-line bg-surface md:block">
+      <table className="w-full text-left">
+        <caption className="sr-only">Products</caption>
+        <thead className="bg-page text-sm text-muted">
+          <tr>
+            <th scope="col" className="w-20 px-4 py-3 font-semibold">
+              <span className="sr-only">Photo</span>
+            </th>
+            <th scope="col" className="px-4 py-3 font-semibold">
+              Product
+            </th>
+            <th scope="col" className="px-4 py-3 text-right font-semibold">
+              Price
+            </th>
+            <th scope="col" className="px-4 py-3 font-semibold">
+              In the shop
+            </th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-line">
+          {products.map((product) => (
+            <tr key={product.id}>
+              <td className="px-4 py-3">
+                <Thumb product={product} size="size-12" />
+              </td>
+              <td className="px-4 py-3">
+                <p className="font-semibold">{product.title}</p>
+                <p className="text-sm text-muted">#{product.id}</p>
+              </td>
+              <td className="px-4 py-3 text-right whitespace-nowrap tabular-nums">
+                {formatPrice(product.price)}
+              </td>
+              <td className="px-4 py-3">
+                <PublishSwitch product={product} />
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+/** Phones: one card per product (a 4-column table doesn't fit 360 px) */
+function ProductCards({ products }: { products: Product[] }) {
+  return (
+    <ul className="divide-y divide-line rounded-xl border border-line bg-surface md:hidden">
+      {products.map((product) => (
+        <li key={product.id} className="flex items-center gap-3 p-3">
+          <Thumb product={product} size="size-14" />
+          <div className="min-w-0 flex-1 space-y-1">
+            <p className="truncate font-semibold">{product.title}</p>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <span className="tabular-nums">{formatPrice(product.price)}</span>
+              <PublishSwitch product={product} />
+              <span className="text-sm text-muted">#{product.id}</span>
+            </div>
+          </div>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+function ListSkeleton() {
+  return (
+    <ul className="divide-y divide-line rounded-xl border border-line bg-surface" aria-busy="true">
+      {Array.from({ length: 6 }, (_, i) => (
+        <li key={i} className="flex items-center gap-3 p-3 md:px-4" aria-hidden="true">
+          <div className="skeleton size-12 rounded-lg" />
+          <div className="flex-1 space-y-2">
+            <div className="skeleton h-4 w-1/2 rounded" />
+            <div className="skeleton h-3 w-20 rounded" />
+          </div>
+        </li>
+      ))}
+    </ul>
   )
 }

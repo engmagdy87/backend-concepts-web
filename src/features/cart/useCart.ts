@@ -64,13 +64,23 @@ export function useAddToCart() {
 }
 
 export type CartChange =
-  { type: 'add'; productId: number } | { type: 'remove'; productId: number } | { type: 'clear' }
+  | { type: 'add'; productId: number }
+  | { type: 'remove'; productId: number }
+  /** The whole line, e.g. a product that's no longer for sale */
+  | { type: 'removeLine'; productId: number; quantity: number }
+  | { type: 'clear' }
+
+/** Lines whose product was hidden by an admin after it went into the cart: they can't be paid */
+export function isUnavailable(line: CartItem) {
+  return !line.product.isPublished
+}
 
 type CartCache = { data: CartItem[] }
 
 /** What the cart will look like after the change (the guess shown before the server answers) */
 function applyChange(lines: CartItem[], change: CartChange): CartItem[] {
   if (change.type === 'clear') return []
+  if (change.type === 'removeLine') return lines.filter((l) => l.product.id !== change.productId)
   const step = change.type === 'add' ? 1 : -1
   return lines
     .map((line) =>
@@ -79,8 +89,18 @@ function applyChange(lines: CartItem[], change: CartChange): CartItem[] {
     .filter((line) => line.quantity > 0)
 }
 
-function sendChange(change: CartChange) {
+async function sendChange(change: CartChange) {
   if (change.type === 'clear') return unwrap(api.DELETE('/cart'))
+  if (change.type === 'removeLine') {
+    // The API removes one unit per call and has no "remove line"; lines are short, so send
+    // one call per unit, in order. The last answer is the cart without the line.
+    const body = { productId: change.productId }
+    let response = await unwrap(api.DELETE('/cart/items', { body }))
+    for (let i = 1; i < change.quantity; i++) {
+      response = await unwrap(api.DELETE('/cart/items', { body }))
+    }
+    return response
+  }
   const body = { productId: change.productId }
   return change.type === 'add'
     ? unwrap(api.POST('/cart/items', { body }))

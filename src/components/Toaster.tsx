@@ -1,9 +1,15 @@
-import { CircleCheck, X } from 'lucide-react'
+import { CircleCheck, Info, TriangleAlert, X } from 'lucide-react'
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { Link } from 'react-router'
 import { dismissToast, toastStore, type Toast } from '@/components/toast'
 
 const SHOW_FOR_MS = 8000
+
+const icons = {
+  success: <CircleCheck className="mt-0.5 size-5 shrink-0 text-success" aria-hidden="true" />,
+  error: <TriangleAlert className="mt-0.5 size-5 shrink-0 text-danger" aria-hidden="true" />,
+  info: <Info className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden="true" />,
+}
 
 /**
  * Short notices in the top right, under the header. The list is a polite live region that
@@ -42,7 +48,7 @@ function ToastCard({ toast }: { toast: Toast }) {
       onBlur={() => setPaused(false)}
       className="toast-in pointer-events-auto flex w-full items-start gap-3 rounded-xl border border-line bg-surface p-4 shadow-lg"
     >
-      <CircleCheck className="mt-0.5 size-5 shrink-0 text-success" aria-hidden="true" />
+      {icons[toast.tone ?? 'success']}
       <div className="min-w-0 flex-1">
         <p className="font-semibold text-ink">{toast.title}</p>
         {toast.text && <p className="text-sm text-muted">{toast.text}</p>}
@@ -54,6 +60,18 @@ function ToastCard({ toast }: { toast: Toast }) {
           >
             {toast.link.label}
           </Link>
+        )}
+        {toast.action && (
+          <button
+            type="button"
+            onClick={() => {
+              toast.action?.onClick()
+              dismissToast(toast.id)
+            }}
+            className="-ml-2 inline-flex min-h-11 items-center rounded-lg px-2 text-sm font-semibold text-primary underline underline-offset-2 hover:no-underline"
+          >
+            {toast.action.label}
+          </button>
         )}
       </div>
       <button

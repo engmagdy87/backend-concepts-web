@@ -97,6 +97,9 @@ function useForgetUser() {
     queryClient.removeQueries({ queryKey: queryKeys.me })
     queryClient.removeQueries({ queryKey: queryKeys.cart })
     queryClient.removeQueries({ queryKey: queryKeys.orders })
+    // Admin data must not stay in memory for the next person on this browser
+    queryClient.removeQueries({ queryKey: queryKeys.products.admin })
+    queryClient.removeQueries({ queryKey: queryKeys.admin })
   }
 }
 

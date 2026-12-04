@@ -2,6 +2,47 @@
 
 Notes on frontend concepts practiced in this repo. Newest entries first. Skip chores.
 
+## 2026-12-04 — When a product leaves the shop while it's in a cart
+
+- The server is the rule (checkout answers 409); the screen explains it before you hit it: mark the line, leave it out of the total, lock Pay, offer Remove.
+- Key on the status (409), not the message text; show the server's message as it is.
+- A race is still possible (hidden a second before Pay), so the 409 handler fetches the cart again and the line gets marked.
+- No "remove whole line" endpoint: send one "remove 1" per unit, one after another. Fine for short lines; a real shop would ask for a bulk endpoint.
+- An error belongs to one attempt: clear it when the cart changes, or it repeats a warning the page already shows.
+
+## 2026-12-04 — Orders for the whole shop
+
+- A new endpoint from the backend means: regenerate the types (`yarn gen:api`), then let the compiler show what to use. `AdminOrder` arrived typed, buyer included.
+- Totals come from the server (`GET /admin/stats`), not from adding up one page of the list: a page holds 20 orders, the shop may have thousands.
+- Checked the numbers two ways: the Home card and the sum of the order list must agree.
+- `<details>` / `<summary>` gives an open/close list for free: keyboard, screen readers, no state in React.
+- Once a pattern repeats in a third place (filter tabs, status badge, 403 handling), it becomes a shared component or hook.
+
+## 2026-12-04 — Undo instead of "Are you sure?"
+
+- Confirm popups belong to actions you can't take back (delete). For reversible ones, act at once and offer Undo: the normal case stays one tap, the mistake is still one tap away.
+- A popup on every toggle trains people to click "Yes" blindly, which weakens the one on Delete too.
+- The Undo runs the same mutation the other way. It keeps working even when the row has already left a filtered list (the mutation doesn't need its component).
+- Hiding a product in the UI isn't the whole rule: the server must also refuse to sell it from carts that already hold it. The frontend can only ask for that (backend request).
+
+## 2026-12-04 — A dashboard is its own place
+
+- Admins think in tasks (Home, Products, Orders), not shop pages: inside `/admin` the same `Layout` swaps the header's links and drops the cart, instead of stacking sub-tabs under the shop's menu.
+- Home's numbers come from what the API already has: `limit=1` and read `meta.totalItems`, so counting costs one tiny request per number.
+- An on/off setting is a switch (`role="switch"`, `aria-checked`), named after its row ("Show “Lamp” in the shop"), so a list of switches still makes sense to a screen reader.
+- PUT replaces the whole product, so even a one-field change sends every field back.
+- Optimistic toggle: flip it in every cached list at once (`setQueriesData`), keep the old lists, put them back on error, then refetch.
+- Testing a failure: middleware `onResponse` runs after the real request (the server still changed!); `onRequest` returning a `Response` fakes it without sending anything.
+
+## 2026-12-04 — An admin list: same tools, different needs
+
+- The shop's address-as-state pattern carries over: `?status=draft&sort=price-desc&q=watch&page=2` survives reload, Back and shared links. Defaults stay out of the address.
+- A query string is text: the API wants `isPublished=true`, not a boolean, so the page maps "Drafts" → `'false'`.
+- Different users, different defaults: shoppers see "Featured", admins see "Newest first" (they look for what they just added). The sort `<select>` became a shared component that takes its options.
+- A real `<table>` where there's room (screen readers move by row and column), cards on phones where four columns don't fit.
+- Admin lists use keys under `['products', …]`, so the existing `products:changed` socket event refreshes them for free.
+- Test a 403 you can't cause for real: in dev, import the API client in the browser and add a middleware that answers 403, then remove it again.
+
 ## 2026-12-04 — Admin pages: a guard for the screen, the server for security
 
 - Two guards in a row: `RequireAuth` (who are you?) then `RequireAdmin` (are you allowed?), the same 401 / 403 split as the backend.

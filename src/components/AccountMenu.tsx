@@ -1,10 +1,13 @@
-import { ChevronDown, LogOut, MonitorSmartphone, UserRound } from 'lucide-react'
+import { ChevronDown, LogOut, MonitorSmartphone, Store, UserRound } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
+import { Link } from 'react-router'
 
 type AccountMenuProps = {
   name: string
   onLogout: () => void
   onLogoutEverywhere: () => void
+  /** In the admin dashboard: a "View shop" item first, the way back to the storefront */
+  showShopLink?: boolean
 }
 
 const itemClass =
@@ -14,7 +17,12 @@ const itemClass =
  * Desktop account menu: a button that opens a small panel (disclosure pattern).
  * Closes on Esc (focus back on the button), on a click outside, and after choosing an item.
  */
-export function AccountMenu({ name, onLogout, onLogoutEverywhere }: AccountMenuProps) {
+export function AccountMenu({
+  name,
+  onLogout,
+  onLogoutEverywhere,
+  showShopLink = false,
+}: AccountMenuProps) {
   const [open, setOpen] = useState(false)
   const panelId = useId()
   const wrapper = useRef<HTMLDivElement>(null)
@@ -66,6 +74,12 @@ export function AccountMenu({ name, onLogout, onLogoutEverywhere }: AccountMenuP
           id={panelId}
           className="absolute right-0 z-40 mt-2 w-64 space-y-1 rounded-xl border border-line bg-surface p-2 shadow-lg"
         >
+          {showShopLink && (
+            <Link to="/" onClick={() => setOpen(false)} className={itemClass}>
+              <Store className="size-5" aria-hidden="true" />
+              View shop
+            </Link>
+          )}
           <button type="button" onClick={choose(onLogout)} className={itemClass}>
             <LogOut className="size-5" aria-hidden="true" />
             Log out

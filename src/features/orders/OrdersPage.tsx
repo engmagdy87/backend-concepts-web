@@ -2,6 +2,7 @@ import { Package } from 'lucide-react'
 import { Link } from 'react-router'
 import type { Order } from '@/api/schema'
 import { ErrorState } from '@/components/ErrorState'
+import { OrderStatusBadge } from '@/features/orders/OrderStatusBadge'
 import { useOrders } from '@/features/orders/useOrders'
 import { formatDateTime, formatPrice } from '@/lib/format'
 
@@ -54,7 +55,7 @@ function OrderCard({ order }: { order: Order }) {
           </p>
         </div>
         <div className="flex items-center gap-3">
-          <StatusBadge paid={paid} />
+          <OrderStatusBadge paid={paid} />
           <p className="text-lg font-bold text-ink">{formatPrice(order.total)}</p>
         </div>
       </header>
@@ -91,18 +92,6 @@ function OrderCard({ order }: { order: Order }) {
         </p>
       )}
     </article>
-  )
-}
-
-function StatusBadge({ paid }: { paid: boolean }) {
-  return paid ? (
-    <span className="rounded-full border border-success px-2.5 py-0.5 text-sm font-semibold text-success">
-      Paid
-    </span>
-  ) : (
-    <span className="rounded-full border border-line px-2.5 py-0.5 text-sm font-semibold text-muted">
-      Not paid
-    </span>
   )
 }
 

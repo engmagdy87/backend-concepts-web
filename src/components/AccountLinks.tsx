@@ -1,5 +1,5 @@
-import { LogOut, MonitorSmartphone, UserRound } from 'lucide-react'
-import { NavLink } from 'react-router'
+import { LogOut, MonitorSmartphone, Store, UserRound } from 'lucide-react'
+import { Link, NavLink } from 'react-router'
 import { AccountMenu } from '@/components/AccountMenu'
 import { navLinkClass } from '@/components/nav'
 import { useLogout, useLogoutEverywhere, useMe, useSessionStatus } from '@/features/auth/useAuth'
@@ -9,13 +9,15 @@ type AccountLinksProps = {
   variant: 'header' | 'menu'
   /** Called after a link or button is used (the mobile menu closes itself) */
   onDone?: () => void
+  /** In the admin dashboard: add "View shop" (the way back to the storefront) */
+  inAdmin?: boolean
 }
 
 const itemClass =
   'inline-flex min-h-11 items-center gap-2 rounded-lg px-3 font-medium text-ink transition-colors hover:bg-page'
 
 /** Logged out: "Log in". Logged in: the user's name, "Log out" and "Log out on all devices". */
-export function AccountLinks({ variant, onDone }: AccountLinksProps) {
+export function AccountLinks({ variant, onDone, inAdmin = false }: AccountLinksProps) {
   const status = useSessionStatus()
   const me = useMe()
   const logout = useLogout()
@@ -47,7 +49,14 @@ export function AccountLinks({ variant, onDone }: AccountLinksProps) {
   const name = me?.firstName ?? 'there'
 
   if (variant === 'header') {
-    return <AccountMenu name={name} onLogout={doLogout} onLogoutEverywhere={doLogoutEverywhere} />
+    return (
+      <AccountMenu
+        name={name}
+        onLogout={doLogout}
+        onLogoutEverywhere={doLogoutEverywhere}
+        showShopLink={inAdmin}
+      />
+    )
   }
 
   return (
@@ -56,6 +65,12 @@ export function AccountLinks({ variant, onDone }: AccountLinksProps) {
         <UserRound className="size-5 text-primary" aria-hidden="true" />
         Hi, {name}
       </span>
+      {inAdmin && (
+        <Link to="/" onClick={onDone} className={itemClass}>
+          <Store className="size-5" aria-hidden="true" />
+          View shop
+        </Link>
+      )}
       <button type="button" onClick={doLogout} className={itemClass}>
         <LogOut className="size-5" aria-hidden="true" />
         Log out

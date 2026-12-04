@@ -1,4 +1,4 @@
-import { FileDown, ImageOff, LoaderCircle, ShoppingBag, Trash2 } from 'lucide-react'
+import { CircleAlert, FileDown, ImageOff, LoaderCircle, ShoppingBag, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import type { CartItem } from '@/api/schema'
@@ -7,6 +7,7 @@ import { QuantityStepper } from '@/features/cart/QuantityStepper'
 import {
   type CartChange,
   cartTotals,
+  isUnavailable,
   useCart,
   useChangeCart,
   useDownloadQuote,
@@ -40,7 +41,9 @@ export function CartPage() {
 }
 
 function CartContents({ lines }: { lines: CartItem[] }) {
-  const { subtotal, count } = cartTotals(lines)
+  // Hidden products can't be paid for, so the summary counts only what can be bought
+  const unavailable = lines.filter(isUnavailable)
+  const { subtotal, count } = cartTotals(lines.filter((line) => !isUnavailable(line)))
   // One mutation for the whole page: its error shows once, above the lines
   const changeCart = useChangeCart()
   const change = (c: CartChange) => changeCart.mutate(c)
@@ -76,7 +79,34 @@ function CartContents({ lines }: { lines: CartItem[] }) {
             <dd>{formatPrice(subtotal)}</dd>
           </div>
         </dl>
-        <PayButton subtotal={subtotal} />
+        {unavailable.length > 0 && (
+          <div className="space-y-2 rounded-lg border border-danger p-3">
+            <p className="flex gap-2 text-sm text-ink">
+              <CircleAlert className="mt-0.5 size-4 shrink-0 text-danger" aria-hidden="true" />
+              {unavailable.length === 1
+                ? '1 item is no longer available.'
+                : `${unavailable.length} items are no longer available.`}{' '}
+              {count > 0 &&
+                `Remove ${unavailable.length === 1 ? 'it' : 'them'} to pay for the rest.`}
+            </p>
+            <button
+              type="button"
+              onClick={() =>
+                unavailable.forEach((line) =>
+                  change({
+                    type: 'removeLine',
+                    productId: line.product.id,
+                    quantity: line.quantity,
+                  }),
+                )
+              }
+              className="min-h-11 w-full rounded-lg border border-danger px-3 text-sm font-semibold text-danger hover:bg-page"
+            >
+              {unavailable.length === 1 ? 'Remove it' : 'Remove them'}
+            </button>
+          </div>
+        )}
+        <PayButton subtotal={subtotal} blocked={unavailable.length > 0 || count === 0} />
         <DownloadQuote />
         <ClearCart onClear={() => change({ type: 'clear' })} />
       </aside>
@@ -88,10 +118,13 @@ function CartLine({ line, onChange }: { line: CartItem; onChange: (c: CartChange
   const { product } = line
   const src = imageSrc(product.imageUrl)
   const lineTotal = (Math.round(product.price * 100) * line.quantity) / 100
+  const unavailable = isUnavailable(line)
 
   return (
     <li className="flex gap-3 p-3 sm:gap-4 sm:p-4">
-      <div className="size-20 shrink-0 overflow-hidden rounded-lg border border-line bg-white sm:size-24">
+      <div
+        className={`size-20 shrink-0 overflow-hidden rounded-lg border border-line bg-white sm:size-24 ${unavailable ? 'opacity-50 grayscale' : ''}`}
+      >
         {src ? (
           <img
             src={src}
@@ -109,21 +142,49 @@ function CartLine({ line, onChange }: { line: CartItem; onChange: (c: CartChange
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
         <div className="min-w-0 space-y-1">
-          <Link
-            to={`/products/${product.id}`}
-            className="line-clamp-2 font-semibold text-primary hover:underline"
-          >
-            {product.title}
-          </Link>
-          <p className="text-sm text-muted">{formatPrice(product.price)} each</p>
-          <QuantityStepper
-            quantity={line.quantity}
-            productTitle={product.title}
-            onAdd={() => onChange({ type: 'add', productId: product.id })}
-            onRemove={() => onChange({ type: 'remove', productId: product.id })}
-          />
+          {unavailable ? (
+            // Its product page is gone from the shop (404), so no link
+            <p className="line-clamp-2 font-semibold text-muted">{product.title}</p>
+          ) : (
+            <Link
+              to={`/products/${product.id}`}
+              className="line-clamp-2 font-semibold text-primary hover:underline"
+            >
+              {product.title}
+            </Link>
+          )}
+          {unavailable ? (
+            <>
+              <p className="text-sm font-semibold text-danger">No longer available</p>
+              <button
+                type="button"
+                onClick={() =>
+                  onChange({ type: 'removeLine', productId: product.id, quantity: line.quantity })
+                }
+                aria-label={`Remove ${product.title} from cart`}
+                className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-line px-3 text-sm font-semibold text-ink hover:bg-page"
+              >
+                <Trash2 className="size-4" aria-hidden="true" />
+                Remove
+              </button>
+            </>
+          ) : (
+            <>
+              <p className="text-sm text-muted">{formatPrice(product.price)} each</p>
+              <QuantityStepper
+                quantity={line.quantity}
+                productTitle={product.title}
+                onAdd={() => onChange({ type: 'add', productId: product.id })}
+                onRemove={() => onChange({ type: 'remove', productId: product.id })}
+              />
+            </>
+          )}
         </div>
-        <p className="font-bold text-ink sm:text-right">{formatPrice(lineTotal)}</p>
+        <p
+          className={`font-bold sm:text-right ${unavailable ? 'text-muted line-through' : 'text-ink'}`}
+        >
+          {formatPrice(lineTotal)}
+        </p>
       </div>
     </li>
   )

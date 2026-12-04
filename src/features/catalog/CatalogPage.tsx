@@ -3,11 +3,11 @@ import { useEffect, useState } from 'react'
 import { Drawer } from '@/components/Drawer'
 import { ErrorState } from '@/components/ErrorState'
 import { Pagination } from '@/components/Pagination'
-import { toProductQuery, useCatalogParams } from '@/features/catalog/catalogParams'
+import { SortSelect } from '@/components/SortSelect'
+import { sortOptions, toProductQuery, useCatalogParams } from '@/features/catalog/catalogParams'
 import { PriceFilter } from '@/features/catalog/PriceFilter'
 import { ProductCard, ProductCardSkeleton } from '@/features/catalog/ProductCard'
 import { SearchBox } from '@/features/catalog/SearchBox'
-import { SortSelect } from '@/features/catalog/SortSelect'
 import { useProducts } from '@/features/catalog/useProducts'
 import { formatPrice } from '@/lib/format'
 
@@ -110,7 +110,11 @@ export function CatalogPage() {
                 </button>
               )}
             </div>
-            <SortSelect value={params.sort} onChange={(sort) => update({ sort })} />
+            <SortSelect
+              value={params.sort}
+              options={sortOptions}
+              onChange={(sort) => update({ sort })}
+            />
           </div>
 
           {/* Announced to screen readers; the shimmer cards are only visual */}

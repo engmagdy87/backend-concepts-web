@@ -1,8 +1,8 @@
 import { Link, NavLink, useLocation } from 'react-router'
-import { navLinkClass, type mainLinks } from '@/components/nav'
+import { navLinkClass, type NavItem } from '@/components/nav'
 
 type MainNavLinkProps = {
-  link: (typeof mainLinks)[number]
+  link: NavItem
   onClick?: () => void
 }
 

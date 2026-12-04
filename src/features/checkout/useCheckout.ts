@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/api/client'
-import { unwrap } from '@/api/errors'
+import { ApiError, unwrap } from '@/api/errors'
 import { queryKeys } from '@/api/queryKeys'
 import { cartMutation } from '@/features/cart/useCart'
 
@@ -13,9 +13,17 @@ import { cartMutation } from '@/features/cart/useCart'
  * matches what's on screen.
  */
 export function useStartCheckout() {
+  const queryClient = useQueryClient()
   return useMutation({
     scope: cartMutation.scope,
     mutationFn: () => unwrap(api.POST('/checkout')),
+    // 409: something in the cart was hidden after this page loaded. The message from the server
+    // says so; fetching the cart again marks the line "No longer available".
+    onError: (error) => {
+      if (error instanceof ApiError && error.status === 409) {
+        void queryClient.invalidateQueries({ queryKey: queryKeys.cart })
+      }
+    },
     onSuccess: (response) => {
       const url = new URL(response.data.url)
       // Only ever leave for a secure page (never a `javascript:` or plain http address)
