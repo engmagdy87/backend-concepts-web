@@ -52,6 +52,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Shared `Drawer` component (native `<dialog>`, from the right or the bottom); the mobile menu uses it
 - GitHub Actions CI (`.github/workflows/ci.yml`): on every push to `main` and every pull request, clean install (`--immutable`), format check, lint, type-check, production build, and a security audit of the packages that reach the browser (high/critical)
 - Style guide page at `/styleguide` (development only) with the palette, buttons, badges, card, messages and input
+- Admin area, step 1: an **Admin** link (header and mobile menu) only for admins; `/admin` guarded twice (logged in, then `role = admin` from `GET /auth/me`); customers get an "Admins only" page; an admin frame with a Products tab; the admin pages are a separate lazily loaded file that customers never download
+
+### Removed
+
+- Query devtools (the floating flower button in `yarn dev`) and the `@tanstack/react-query-devtools` package: it covered the footer, and the cache can be read in the browser's own tools
 
 ### Security
 

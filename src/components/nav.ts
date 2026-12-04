@@ -5,6 +5,9 @@ export const mainLinks = [
   { to: '/orders', label: 'My orders', end: false, alsoActiveOn: [] },
 ]
 
+/** Added after the main links, only for admins (see useIsAdmin) */
+export const adminLink = { to: '/admin', label: 'Admin', end: false, alsoActiveOn: [] }
+
 /**
  * NavLink classes. The current page (aria-current="page") is plum, semibold and underlined
  * in tangerine: a cream background alone is invisible on the white header.

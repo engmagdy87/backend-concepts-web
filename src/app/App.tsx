@@ -1,6 +1,8 @@
+import { lazy, Suspense } from 'react'
 import { Route, Routes } from 'react-router'
 import { Layout } from '@/app/Layout'
 import { LoginPage } from '@/features/auth/LoginPage'
+import { RequireAdmin } from '@/features/auth/RequireAdmin'
 import { RequireAuth } from '@/features/auth/RequireAuth'
 import { SignupPage } from '@/features/auth/SignupPage'
 import { CartPage } from '@/features/cart/CartPage'
@@ -11,6 +13,9 @@ import { CheckoutSuccessPage } from '@/features/checkout/CheckoutSuccessPage'
 import { OrdersPage } from '@/features/orders/OrdersPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 import { StyleGuidePage } from '@/pages/StyleGuidePage'
+
+// The admin pages are a separate file, downloaded only when an admin opens /admin
+const AdminArea = lazy(() => import('@/features/admin/AdminArea'))
 
 // Every page lives inside <Layout> (header, main, footer). Placeholders are replaced chapter by chapter.
 export function App() {
@@ -28,6 +33,25 @@ export function App() {
         <Route element={<RequireAuth />}>
           <Route path="cart" element={<CartPage />} />
           <Route path="orders" element={<OrdersPage />} />
+        </Route>
+        {/* Logged-in admins only (the server checks too: 403) */}
+        <Route element={<RequireAuth />}>
+          <Route element={<RequireAdmin />}>
+            <Route
+              path="admin/*"
+              element={
+                <Suspense
+                  fallback={
+                    <p className="text-muted" role="status">
+                      Loading admin…
+                    </p>
+                  }
+                >
+                  <AdminArea />
+                </Suspense>
+              }
+            />
+          </Route>
         </Route>
         {import.meta.env.DEV && <Route path="styleguide" element={<StyleGuidePage />} />}
         <Route path="*" element={<NotFoundPage />} />

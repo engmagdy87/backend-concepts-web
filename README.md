@@ -28,7 +28,7 @@ Commit the new `schema.d.ts`; `yarn typecheck` then shows every place the change
 
 ### Server data
 
-Calls go through TanStack Query: `useQuery({ queryKey: queryKeys…, queryFn: () => unwrap(api.GET(…)) })`. Keys live in `src/api/queryKeys.ts`; the shared settings (fresh for 30 s, no retries on 4xx) in `src/api/queryClient.ts`. In `yarn dev`, the flower button at the bottom left opens the Query devtools (cache contents, refetch, loading/error states).
+Calls go through TanStack Query: `useQuery({ queryKey: queryKeys…, queryFn: () => unwrap(api.GET(…)) })`. Keys live in `src/api/queryKeys.ts`; the shared settings (fresh for 30 s, no retries on 4xx) in `src/api/queryClient.ts`.
 
 ### CI
 

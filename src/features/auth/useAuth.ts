@@ -14,10 +14,10 @@ export function useIsLoggedIn() {
   return useSessionStatus() === 'loggedIn'
 }
 
-/** The logged-in user (GET /auth/me), or undefined when logged out */
-export function useMe() {
+/** The GET /auth/me query itself, for screens that must wait for it (e.g. the admin guard) */
+export function useMeQuery() {
   const isLoggedIn = useIsLoggedIn()
-  const me = useQuery({
+  return useQuery({
     queryKey: queryKeys.me,
     queryFn: async () => {
       try {
@@ -32,7 +32,21 @@ export function useMe() {
     enabled: isLoggedIn,
     staleTime: 5 * 60_000,
   })
+}
+
+/** The logged-in user (GET /auth/me), or undefined when logged out */
+export function useMe() {
+  const isLoggedIn = useIsLoggedIn()
+  const me = useMeQuery()
   return isLoggedIn ? me.data : undefined
+}
+
+/**
+ * Show admin-only things (the Admin link)? Only a hint for the screen: the server checks the
+ * role on every /admin request and answers 403, which is the real protection.
+ */
+export function useIsAdmin() {
+  return useMe()?.role === 'admin'
 }
 
 export function useLogin() {

@@ -7,13 +7,15 @@ import { MainNavLink } from '@/components/MainNavLink'
 import { MobileMenu } from '@/components/MobileMenu'
 import { cartTotals, useCart } from '@/features/cart/useCart'
 import { ThemeSwitcher } from '@/components/ThemeSwitcher'
-import { mainLinks } from '@/components/nav'
+import { adminLink, mainLinks } from '@/components/nav'
+import { useIsAdmin } from '@/features/auth/useAuth'
 
 export function Header() {
   // Items in the cart (sum of quantities); 0 when logged out
   const cart = useCart()
   const cartCount = cart.data ? cartTotals(cart.data).count : 0
   const [menuOpen, setMenuOpen] = useState(false)
+  const isAdmin = useIsAdmin()
 
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-surface/95 backdrop-blur">
@@ -27,6 +29,7 @@ export function Header() {
           {mainLinks.map((link) => (
             <MainNavLink key={link.to} link={link} />
           ))}
+          {isAdmin && <MainNavLink link={adminLink} />}
         </nav>
 
         <div className="ml-auto flex items-center gap-1">

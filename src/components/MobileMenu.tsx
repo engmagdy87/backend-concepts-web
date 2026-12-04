@@ -3,7 +3,8 @@ import { AccountLinks } from '@/components/AccountLinks'
 import { Drawer } from '@/components/Drawer'
 import { Logo } from '@/components/Logo'
 import { MainNavLink } from '@/components/MainNavLink'
-import { mainLinks } from '@/components/nav'
+import { adminLink, mainLinks } from '@/components/nav'
+import { useIsAdmin } from '@/features/auth/useAuth'
 import { ThemeSwitcher } from '@/components/ThemeSwitcher'
 
 type MobileMenuProps = {
@@ -13,6 +14,7 @@ type MobileMenuProps = {
 
 /** Slide-in menu for screens below lg (a right-side Drawer); every link tap closes it. */
 export function MobileMenu({ open, onClose }: MobileMenuProps) {
+  const isAdmin = useIsAdmin()
   return (
     <Drawer open={open} onClose={onClose} label="Menu">
       <div className="flex h-full flex-col p-4">
@@ -32,6 +34,7 @@ export function MobileMenu({ open, onClose }: MobileMenuProps) {
           {mainLinks.map((link) => (
             <MainNavLink key={link.to} link={link} onClick={onClose} />
           ))}
+          {isAdmin && <MainNavLink link={adminLink} onClick={onClose} />}
         </nav>
 
         <div className="mt-auto space-y-4 border-t border-line pt-4">

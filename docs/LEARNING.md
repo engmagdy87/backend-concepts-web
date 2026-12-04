@@ -2,6 +2,14 @@
 
 Notes on frontend concepts practiced in this repo. Newest entries first. Skip chores.
 
+## 2026-12-04 — Admin pages: a guard for the screen, the server for security
+
+- Two guards in a row: `RequireAuth` (who are you?) then `RequireAdmin` (are you allowed?), the same 401 / 403 split as the backend.
+- Wait for the role before deciding: while `GET /auth/me` loads, show nothing, or an admin sees "Admins only" flash.
+- A customer gets a page that says why, at the same address, not a silent redirect or a 404.
+- The frontend check only hides things; anyone can change the browser's code. The real protection is the server answering 403 on every `/admin` request.
+- `React.lazy(() => import(...))` puts the admin pages in their own file. It's downloaded only when an admin opens `/admin`, so shoppers don't pay for it.
+
 ## 2026-12-03 — Continuous deploy
 
 - CI checks, CD ships: one workflow, two jobs. `deploy` has `needs: check`, so a red check means nothing goes live.
