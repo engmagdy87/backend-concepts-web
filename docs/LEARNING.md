@@ -2,6 +2,14 @@
 
 Notes on frontend concepts practiced in this repo. Newest entries first. Skip chores.
 
+## 2026-12-04 — A photo in the same Save
+
+- The API takes a product as JSON and its photo as a separate multipart request that needs the product's id. One click can still do both, one after the other.
+- Two requests can half-succeed. Say exactly what was saved, keep what wasn't (the picked file), and make "Save" the retry. Don't create the product twice.
+- Check type and size in the browser first: a 10 MB file is refused at once instead of after uploading it.
+- A file is shown before uploading with `URL.createObjectURL` (a `blob:` address in memory), freed with `revokeObjectURL` when replaced.
+- `FormData` body: the browser sets `Content-Type: multipart/form-data; boundary=…` itself. Never set it by hand.
+
 ## 2026-12-04 — One form to add and edit a product
 
 - Same page for New and Edit: the route decides (`/new` or `/:id`). Edit waits for the product, then opens the form filled in. `key={id}` gives every product a fresh form.

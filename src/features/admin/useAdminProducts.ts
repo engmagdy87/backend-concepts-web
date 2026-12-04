@@ -100,14 +100,48 @@ export function useAdminProduct(id: number) {
   })
 }
 
-/** Add (no id) or update (id) a product. Afterwards every product list and page is old */
+/** Send a photo for a product (multipart form, field `image`). Replaces the old photo */
+function uploadImage(id: number, file: File) {
+  return unwrap(
+    api.POST('/admin/products/{id}/image', {
+      params: { path: { id } },
+      // The generated type says "string" for a file; the real body is FormData
+      body: { image: '' },
+      bodySerializer: () => {
+        const form = new FormData()
+        form.append('image', file)
+        return form
+      },
+    }),
+  )
+}
+
+export type SaveInput = { body: ProductBody; image: File | null }
+/** imageError: the product was saved, but its photo wasn't (the form says so and keeps the file) */
+export type SaveResult = { product: Product; imageError: string | null }
+
+/**
+ * Add (no id) or update (id) a product, then upload its photo if one was picked. Two requests,
+ * one click: the photo needs the product's id, so it goes second. If only the photo fails, the
+ * product is still saved: the result says so instead of failing the whole save.
+ */
 export function useSaveProduct(id?: number) {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (body: ProductBody) =>
-      id === undefined
-        ? unwrap(api.POST('/admin/products', { body }))
-        : unwrap(api.PUT('/admin/products/{id}', { params: { path: { id } }, body })),
+    mutationFn: async ({ body, image }: SaveInput): Promise<SaveResult> => {
+      const saved =
+        id === undefined
+          ? await unwrap(api.POST('/admin/products', { body }))
+          : await unwrap(api.PUT('/admin/products/{id}', { params: { path: { id } }, body }))
+      if (!image) return { product: saved.data, imageError: null }
+      try {
+        const withImage = await uploadImage(saved.data.id, image)
+        return { product: withImage.data, imageError: null }
+      } catch (error) {
+        const message = error instanceof Error ? error.message : 'The upload failed.'
+        return { product: saved.data, imageError: message }
+      }
+    },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.products.all }),
   })
 }

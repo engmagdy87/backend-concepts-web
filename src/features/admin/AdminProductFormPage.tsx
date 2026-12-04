@@ -1,8 +1,8 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { ArrowLeft, LoaderCircle } from 'lucide-react'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { Link, useNavigate, useParams } from 'react-router'
+import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { z } from 'zod'
 import { ApiError } from '@/api/errors'
 import type { Product } from '@/api/schema'
@@ -11,6 +11,7 @@ import { inputClass, primaryButtonClass } from '@/components/form'
 import { FormField } from '@/components/FormField'
 import { showToast } from '@/components/toast'
 import { FormAlert } from '@/features/auth/FormAlert'
+import { ImagePicker } from '@/features/admin/ImagePicker'
 import { useAdminProduct, useSaveProduct } from '@/features/admin/useAdminProducts'
 import { useForbidden } from '@/features/admin/useForbidden'
 import { AdminOnlyPage } from '@/pages/AdminOnlyPage'
@@ -34,6 +35,9 @@ const fields = ['title', 'price', 'description', 'isPublished'] as const
 
 const emptyForm: ProductForm = { title: '', price: '', description: '', isPublished: false }
 
+/** Sent along when "add" saved the product but not its photo: the edit page picks up from there */
+type PhotoRetry = { image: File; imageError: string }
+
 /** /admin/products/new and /admin/products/:id: the same form, empty or filled in */
 export function AdminProductFormPage() {
   const { id: idParam } = useParams()
@@ -46,6 +50,7 @@ export function AdminProductFormPage() {
 
 function EditExisting({ id }: { id: number }) {
   const product = useAdminProduct(id)
+  const retry = (useLocation().state as PhotoRetry | null) ?? undefined
   const forbidden = useForbidden(product.error)
 
   if (forbidden) return <AdminOnlyPage />
@@ -55,16 +60,20 @@ function EditExisting({ id }: { id: number }) {
   }
   if (!product.data) return <FormSkeleton />
   // key: opening another product starts a fresh form
-  return <ProductEditor key={id} product={product.data} />
+  return <ProductEditor key={id} product={product.data} retry={retry} />
 }
 
-function ProductEditor({ product }: { product?: Product }) {
+function ProductEditor({ product, retry }: { product?: Product; retry?: PhotoRetry }) {
   const navigate = useNavigate()
   const save = useSaveProduct(product?.id)
+  // The picked photo lives outside react-hook-form: it's a File, uploaded after the fields
+  const [image, setImage] = useState<File | null>(retry?.image ?? null)
+  const [imageError, setImageError] = useState<string | null>(retry?.imageError ?? null)
   const {
     register,
     handleSubmit,
     setError,
+    reset,
     formState: { errors, isDirty },
   } = useForm<ProductForm>({
     resolver: zodResolver(productSchema),
@@ -82,7 +91,7 @@ function ProductEditor({ product }: { product?: Product }) {
 
   // Closing the tab or reloading with unsaved changes: the browser asks first.
   // (Links inside the app aren't covered: that needs React Router's data mode, see LEARNING)
-  const unsaved = isDirty && !save.isSuccess
+  const unsaved = isDirty || image !== null
   useEffect(() => {
     if (!unsaved) return
     const onBeforeUnload = (event: BeforeUnloadEvent) => event.preventDefault()
@@ -92,10 +101,22 @@ function ProductEditor({ product }: { product?: Product }) {
 
   const onSubmit = handleSubmit((values) =>
     save.mutate(
-      { ...values, price: Number(values.price) },
+      { body: { ...values, price: Number(values.price) }, image },
       {
-        onSuccess: (response) => {
-          const saved = response.data
+        onSuccess: ({ product: saved, imageError: photoFailed }) => {
+          if (photoFailed && image) {
+            // The fields are saved; only the photo is left. Keep it picked so Save tries again
+            setImageError(photoFailed)
+            if (product) {
+              reset(values)
+            } else {
+              navigate(`/admin/products/${saved.id}`, {
+                replace: true,
+                state: { image, imageError: photoFailed } satisfies PhotoRetry,
+              })
+            }
+            return
+          }
           showToast({
             title: product ? `Saved “${saved.title}”` : `Added “${saved.title}”`,
             text: saved.isPublished ? 'It is in the shop.' : 'It is a draft: only admins see it.',
@@ -150,6 +171,13 @@ function ProductEditor({ product }: { product?: Product }) {
         className="space-y-5 rounded-xl border border-line bg-surface p-4 sm:p-6"
       >
         {formError && <FormAlert>{formError}</FormAlert>}
+        {imageError && image && (
+          <FormAlert>
+            {product
+              ? `“${product.title}” is saved, but its photo didn't upload. Save again to retry, or remove the photo.`
+              : null}
+          </FormAlert>
+        )}
 
         <FormField id="product-title" label="Title" error={errors.title?.message}>
           {(field) => <input {...field} className={inputClass} {...register('title')} />}
@@ -182,6 +210,16 @@ function ProductEditor({ product }: { product?: Product }) {
             />
           )}
         </FormField>
+
+        <ImagePicker
+          currentUrl={product?.imageUrl ?? null}
+          file={image}
+          onFileChange={(file) => {
+            setImage(file)
+            setImageError(null)
+          }}
+          uploadError={imageError}
+        />
 
         <div className="space-y-1">
           <label className="flex min-h-11 cursor-pointer items-center gap-3 font-medium text-ink">
