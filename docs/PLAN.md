@@ -14,7 +14,7 @@
 | Forms       | `react-hook-form` + `zod`                                                            | Same zod rules as the backend; the backend's 400 `errors` show next to each field               |
 | Tokens      | Access token in memory; refresh token in `localStorage`                              | Works with the API as it is. XSS risk is known and accepted for now; HttpOnly cookie is "later" |
 | Repo        | Separate repo `backend-concepts-web`                                                 | Own chapters, CI and deploy                                                                     |
-| Scope v1    | Shop + auth + cart + checkout + orders + live updates                                | Admin is a later chapter                                                                        |
+| Scope v1    | Shop + auth + cart + checkout + orders + live updates                                | Admin is a later chapter (chapter 8, products only, added 2026-12-03)                           |
 | Dev port    | 3000                                                                                 | The backend's `CORS_ORIGIN` already allows `http://localhost:3000`                              |
 | Hosting     | Free static host (Cloudflare Pages or Netlify), chosen in the deploy chapter         | An SPA is just files                                                                            |
 
@@ -181,20 +181,36 @@ Steps re-cut on 2026-12-03:
 
 ### 7. Deploy — `chapter-deploy`
 
-1. Static host (Cloudflare Pages or Netlify, free); SPA fallback so `/products/5` loads on reload. **Decided (2026-12-03):** Cloudflare, deployed with Wrangler. `wrangler pages project create` (4.170) turns new projects into a **Worker with static assets** (Cloudflare's current Pages) and rewrote 5 files with its Vite plugin; we kept only a minimal `wrangler.jsonc` (`assets.directory: ./dist`, `not_found_handling: single-page-application`). Live: https://nimble-shop.backend-concepts-web.workers.dev. GitHub Actions deploys after the checks pass (needs `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets).
+1. ✅ (2026-12-03) Static host (Cloudflare Pages or Netlify, free); SPA fallback so `/products/5` loads on reload. **Decided (2026-12-03):** Cloudflare, deployed with Wrangler. `wrangler pages project create` (4.170) turns new projects into a **Worker with static assets** (Cloudflare's current Pages) and rewrote 5 files with its Vite plugin; we kept only a minimal `wrangler.jsonc` (`assets.directory: ./dist`, `not_found_handling: single-page-application`). Live: https://nimble-shop.backend-concepts-web.workers.dev. GitHub Actions deploys after the checks pass (needs `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets).
 2. ✅ (2026-12-03) `VITE_API_URL` is already the Railway URL (`.env.production`); add the frontend URL to the backend's `CORS_ORIGIN` and `FRONTEND_URL` in Railway. Done by the backend agent. Checked: `access-control-allow-origin` is the site's address for `/shop/products` and `/socket.io/`; on the live site products load, the footer shows "Live updates on", and a full page load of `/products/1` works at 360 px.
-3. Continuous deploy: a `deploy` job in `ci.yml` after `check`, only on pushes to `main`, deploys the checked `dist` (artifact) with `yarn wrangler deploy`; `CLOUDFLARE_ACCOUNT_ID` secret set, `CLOUDFLARE_API_TOKEN` added by the user.
+3. ✅ (2026-12-03) Continuous deploy: a `deploy` job in `ci.yml` after `check`, only on pushes to `main`, deploys the checked `dist` (artifact) with `yarn wrangler deploy`; `CLOUDFLARE_ACCOUNT_ID` secret set, `CLOUDFLARE_API_TOKEN` added by the user. Checked: first run (47007186985) `check` ✅ then `deploy` ✅; Cloudflare uploaded only the 2 changed files and the new version serves 100%.
+
+### 8. Admin: products — `chapter-admin`
+
+Manage the catalog from the app instead of Postman / `/docs`. **v1 is products only** (users and orders pages are "later"). Uses the backend's existing `/admin/products…` endpoints: no backend change.
+
+Before starting: an admin account in the **local** database (made by hand: `UPDATE users SET role = 'admin' WHERE email = '…';`, see the backend README). The user runs it or OKs it. Production needs its own admin later (Railway, via the backend agent or the user).
+
+1. Admin access. `isAdmin` from `GET /auth/me` (`role`). A `RequireAdmin` route: logged out → login and back; logged in but not admin → an "Admins only" page (not a crash, not the 404). An **Admin** link in the header and mobile menu only for admins. `/admin` gets its own layout (title, sub-nav: Products). The admin pages load as a separate file (`React.lazy`), so shoppers never download them. The guard is only for the screen: the server's 403 is the real protection, and a 403 shows the "Admins only" page too.
+2. Product list `/admin/products`. A table: photo, title, price, **Published** / **Draft**, actions. Paging, search (`q`), a Published / Drafts / All filter (`isPublished`) and sorting, all kept in the address like the shop (`?page=2&status=draft&q=lamp`). Phones: each row stacks into a card. Loading, error and empty states; a **New product** button.
+3. Create and edit: `/admin/products/new` and `/admin/products/:id`. One form for both (react-hook-form + zod with the backend's rules: title 1–255 characters, price ≥ 0 with at most 2 decimals, description required, Published switch). `PUT` replaces the whole product, so the form always sends every field. The backend's 400 field errors show next to each field. After saving: back to the list with a toast, and the admin and shop product queries are refreshed. Leaving with unsaved changes asks first.
+4. Image upload (edit page). Pick a file or drop it; a preview right away; checked before sending (JPEG, PNG or WebP, at most 2 MB) with the same message the server would give. Sent as `multipart/form-data` (field `image`); the new image replaces the old one. A spinner while it uploads (`fetch` reports no upload progress; that's "later").
+5. Quick actions in the list. Publish / hide in one tap (optimistic, rolls back if the server refuses). Delete with a confirm step ("Delete “Lamp”?" / "Keep"), like Clear cart. Past orders keep their copied title and price, so deleting is safe for history.
+6. Live check. Edit a price in the admin tab while the shop is open in another: the shop updates without a reload (`products:changed`; closes the check left open in chapter 6). Then on production, once a production admin exists.
+
+Checked like every chapter: type-check, lint, format, build, and Chrome at 360 / 768 / 1280 px in both themes, as an admin and as a customer (no Admin link; `/admin` shows "Admins only").
 
 ## Backend changes this needs
 
-| Change                                   | Chapter | Why                                                                             |
-| ---------------------------------------- | ------- | ------------------------------------------------------------------------------- |
-| `FRONTEND_URL` for Stripe success/cancel | 5       | ✅ Done (backend agent, 2026-12-02). Production value set at deploy (chapter 7) |
-| Production frontend URL in `CORS_ORIGIN` | 7       | Browser calls from the deployed site                                            |
+| Change                                    | Chapter | Why                                                                              |
+| ----------------------------------------- | ------- | -------------------------------------------------------------------------------- |
+| `FRONTEND_URL` for Stripe success/cancel  | 5       | ✅ Done (backend agent, 2026-12-02). Production value set at deploy (chapter 7)  |
+| Production frontend URL in `CORS_ORIGIN`  | 7       | ✅ Done (backend agent, 2026-12-03). Browser calls from the deployed site        |
+| An admin account (SQL, local and Railway) | 8       | Admin pages need a user with `role = 'admin'`; no endpoint creates the first one |
 
 ## Later (on purpose)
 
-Admin area (products, image upload, users), PWA / installable app, tests (Vitest + Testing Library + MSW, then Playwright), refresh token in an HttpOnly cookie + CSRF, SSR / Next.js, accessibility audit, i18n.
+Admin pages for users and orders, upload progress bar, PWA / installable app, tests (Vitest + Testing Library + MSW, then Playwright; dropped as a chapter on 2026-12-03), refresh token in an HttpOnly cookie + CSRF, SSR / Next.js, accessibility audit, i18n.
 
 Known gap (found 2026-12-03): a reload while a refresh is in flight loses the rotated refresh token (the server already used the old one; the page is gone before it saves the new one), so the next load sends the old token, gets 401 and logs out. Rare for real users. A possible fix is on the backend: answer a reuse inside the 10 s grace with the same new pair instead of 401 (some auth servers do this).
 
