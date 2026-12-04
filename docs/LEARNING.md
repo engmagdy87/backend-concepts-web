@@ -2,6 +2,12 @@
 
 Notes on frontend concepts practiced in this repo. Newest entries first. Skip chores.
 
+## 2026-12-04 — Delete: ask, because there's no undo
+
+- Hiding got an Undo toast; deleting gets a question. The API can't bring a product back, so the safe moment is before the request.
+- The question replaces the button in place (no popup), and focus starts on "Keep": a stray Enter does nothing harmful.
+- After deleting, drop the product's own cache entry (`removeQueries`) instead of refetching a page that would only 404.
+
 ## 2026-12-04 — A photo in the same Save
 
 - The API takes a product as JSON and its photo as a separate multipart request that needs the product's id. One click can still do both, one after the other.

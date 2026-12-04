@@ -145,3 +145,31 @@ export function useSaveProduct(id?: number) {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.products.all }),
   })
 }
+
+/**
+ * Delete a product (and its photo file). Past orders keep their own copy of title and price,
+ * so history is safe. No undo: the API can't bring it back, hence the confirm step.
+ */
+export function useDeleteProduct(product: Product) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: () =>
+      unwrap(api.DELETE('/admin/products/{id}', { params: { path: { id: product.id } } })),
+    onSuccess: () => {
+      // Its edit page would only refetch a 404
+      queryClient.removeQueries({ queryKey: queryKeys.products.adminDetail(product.id) })
+      showToast({ title: `Deleted “${product.title}”` })
+    },
+    onError: (error) =>
+      showToast({
+        tone: 'error',
+        title: `Couldn't delete “${product.title}”`,
+        text: error.message,
+      }),
+    // Lists, counts, the shop, and carts that held it
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.products.all })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.cart })
+    },
+  })
+}

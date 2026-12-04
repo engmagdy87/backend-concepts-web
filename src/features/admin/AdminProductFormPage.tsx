@@ -11,6 +11,7 @@ import { inputClass, primaryButtonClass } from '@/components/form'
 import { FormField } from '@/components/FormField'
 import { showToast } from '@/components/toast'
 import { FormAlert } from '@/features/auth/FormAlert'
+import { DeleteProductButton } from '@/features/admin/DeleteProductButton'
 import { ImagePicker } from '@/features/admin/ImagePicker'
 import { useAdminProduct, useSaveProduct } from '@/features/admin/useAdminProducts'
 import { useForbidden } from '@/features/admin/useForbidden'
@@ -258,6 +259,25 @@ function ProductEditor({ product, retry }: { product?: Product; retry?: PhotoRet
           </button>
         </div>
       </form>
+
+      {product && (
+        <section
+          aria-labelledby="delete-heading"
+          className="space-y-2 rounded-xl border border-line bg-surface p-4 sm:p-6"
+        >
+          <h2 id="delete-heading" className="font-semibold">
+            Delete this product
+          </h2>
+          <p className="text-sm text-muted">
+            It leaves the shop and every cart. Past orders keep their own copy of the title and
+            price.
+          </p>
+          <DeleteProductButton
+            product={product}
+            onDeleted={() => navigate('/admin/products', { replace: true })}
+          />
+        </section>
+      )}
     </section>
   )
 }

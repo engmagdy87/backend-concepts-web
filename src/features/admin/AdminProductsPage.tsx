@@ -1,5 +1,5 @@
 import { ImageOff, Plus } from 'lucide-react'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import type { Product } from '@/api/schema'
 import { ErrorState } from '@/components/ErrorState'
@@ -12,6 +12,7 @@ import {
   toAdminProductQuery,
   useAdminProductParams,
 } from '@/features/admin/adminProductParams'
+import { DeleteProductButton, type DeleteStage } from '@/features/admin/DeleteProductButton'
 import { PublishSwitch } from '@/features/admin/PublishSwitch'
 import { useAdminProducts } from '@/features/admin/useAdminProducts'
 import { useForbidden } from '@/features/admin/useForbidden'
@@ -143,29 +144,56 @@ function ProductTable({ products }: { products: Product[] }) {
             <th scope="col" className="px-4 py-3 font-semibold">
               In the shop
             </th>
+            <th scope="col" className="w-0 px-4 py-3">
+              <span className="sr-only">Delete</span>
+            </th>
           </tr>
         </thead>
         <tbody className="divide-y divide-line">
           {products.map((product) => (
-            <tr key={product.id}>
-              <td className="px-4 py-3">
-                <Thumb product={product} size="size-12" />
-              </td>
-              <td className="px-4 py-3">
-                <EditLink product={product} />
-                <p className="text-sm text-muted">#{product.id}</p>
-              </td>
-              <td className="px-4 py-3 text-right whitespace-nowrap tabular-nums">
-                {formatPrice(product.price)}
-              </td>
-              <td className="px-4 py-3">
-                <PublishSwitch product={product} />
-              </td>
-            </tr>
+            <ProductRow key={product.id} product={product} />
           ))}
         </tbody>
       </table>
     </div>
+  )
+}
+
+/**
+ * One table row. While asking "Delete for good?", price, switch and bin become one cell that
+ * spans their three columns: the question uses space the columns already have, so no column
+ * grows and no title gets squeezed
+ */
+function ProductRow({ product }: { product: Product }) {
+  const [stage, setStage] = useState<DeleteStage>('idle')
+  const asking = stage === 'asking'
+  return (
+    <tr>
+      <td className="px-4 py-3">
+        <Thumb product={product} size="size-12" />
+      </td>
+      <td className="px-4 py-3">
+        <EditLink product={product} />
+        <p className="text-sm text-muted">#{product.id}</p>
+      </td>
+      {asking ? (
+        <td colSpan={3} className="px-4 py-3 text-right">
+          <DeleteProductButton product={product} compact stage={stage} onStageChange={setStage} />
+        </td>
+      ) : (
+        <>
+          <td className="px-4 py-3 text-right whitespace-nowrap tabular-nums">
+            {formatPrice(product.price)}
+          </td>
+          <td className="px-4 py-3">
+            <PublishSwitch product={product} />
+          </td>
+          <td className="px-4 py-3 text-right">
+            <DeleteProductButton product={product} compact stage={stage} onStageChange={setStage} />
+          </td>
+        </>
+      )}
+    </tr>
   )
 }
 
@@ -174,7 +202,7 @@ function ProductCards({ products }: { products: Product[] }) {
   return (
     <ul className="divide-y divide-line rounded-xl border border-line bg-surface md:hidden">
       {products.map((product) => (
-        <li key={product.id} className="flex items-center gap-3 p-3">
+        <li key={product.id} className="flex flex-wrap items-center gap-3 p-3">
           <Thumb product={product} size="size-14" />
           <div className="min-w-0 flex-1 space-y-1">
             <EditLink product={product} className="block truncate" />
@@ -184,6 +212,7 @@ function ProductCards({ products }: { products: Product[] }) {
               <span className="text-sm text-muted">#{product.id}</span>
             </div>
           </div>
+          <DeleteProductButton product={product} compact />
         </li>
       ))}
     </ul>
