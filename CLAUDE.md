@@ -4,7 +4,7 @@ React + Vite + TypeScript shop frontend for the [backend-concepts](https://githu
 
 ## Rules
 
-Follow the shared workflow guide: https://github.com/engmagdy87/backend-concepts/blob/main/docs/WORKFLOW.md (local copy: `../backend-concepts/docs/WORKFLOW.md`). In short:
+Follow the shared workflow guide: https://github.com/engmagdy87/backend-concepts/blob/main/docs/WORKFLOW.md (local copy: `../server/docs/WORKFLOW.md`). In short:
 
 - **Never commit before the user has reviewed the change.** Leave it uncommitted, summarize it, wait for "commit". **Push is a separate OK.** "Go" starts a step; it isn't a commit OK.
 - One step at a time on `main`. Check each step: `yarn typecheck`, `yarn lint`, `yarn format:check`, `yarn build`, and run the app in a browser (360 / 768 / 1280 px).

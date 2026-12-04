@@ -1,6 +1,6 @@
 # Handoff — backend-concepts-web (Nimble)
 
-Written 2026-12-04. Read this first, then `CLAUDE.md` and `../backend-concepts/docs/WORKFLOW.md`.
+Written 2026-12-04. Read this first, then `CLAUDE.md` and `../server/docs/WORKFLOW.md`.
 
 ## Goal
 
@@ -39,7 +39,7 @@ Nothing. `main` = `origin/main` after this file's commit.
 - `src/components/Header.tsx` (`area` shop / admin), `nav.ts`, `FilterTabs.tsx`, `SortSelect.tsx`, `toast.ts` / `Toaster.tsx` (tones + action button).
 - `src/features/cart/CartPage.tsx`, `useCart.ts` (`removeLine`, `isUnavailable`), `src/features/checkout/` (409).
 - `src/api/queryKeys.ts` — admin product keys live under `['products','admin',…]` (lists vs detail); other admin data under `['admin',…]`.
-- `../backend-concepts/utils/socket.utils.ts` — `emitProductsChanged` (add, update, delete, photo).
+- `../server/utils/socket.utils.ts` — `emitProductsChanged` (add, update, delete, photo).
 
 ## Decisions
 

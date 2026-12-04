@@ -1,6 +1,6 @@
 # backend-concepts-web — plan
 
-**Nimble**: a React shop frontend for the [backend-concepts](../../backend-concepts) API. Built one chapter at a time, like the backend: each chapter is a small plan, built step by step, reviewed, then tagged `chapter-<topic>`.
+**Nimble**: a React shop frontend for the [backend-concepts](../../server) API. Built one chapter at a time, like the backend: each chapter is a small plan, built step by step, reviewed, then tagged `chapter-<topic>`.
 
 ## Decisions (2026-12-01)
 
