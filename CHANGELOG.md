@@ -62,6 +62,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Admin: **add and edit products** (`/admin/products/new`, `/admin/products/:id`): title, price, description and "Show in the shop" (off = draft), checked as you go with the backend's rules; server errors show next to their fields; a toast confirms and links back to the form. The product list gets a **New product** button, and each title opens its form. Closing the tab with unsaved changes asks first
 - Admin: **product photo** in the add / edit form: choose or drop a JPEG, PNG or WebP (up to 2 MB, checked before sending), preview it, and it uploads with the same Save. If only the photo fails, the product is kept and its edit page opens with the photo still picked to try again
 - Admin: **delete a product** from its list row or its edit page, after "Delete for good?" (focus starts on Keep). The shop, lists and carts refresh; past orders keep their copied title and price
+- Checked live updates from the admin: saving a product makes an open shop tab (logged out, another browser profile) fetch it again without a reload
 
 ### Removed
 
