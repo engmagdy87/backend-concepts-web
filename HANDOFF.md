@@ -1,79 +1,75 @@
 # Handoff — backend-concepts-web (Nimble)
 
-Written 2026-12-03. Read this first, then `CLAUDE.md` and `../backend-concepts/docs/WORKFLOW.md`.
+Written 2026-12-04. Read this first, then `CLAUDE.md` and `../backend-concepts/docs/WORKFLOW.md`.
 
 ## Goal
 
 React + Vite shop frontend "Nimble" for the backend-concepts API, built chapter by chapter as a learning project.
-All 8 chapters in `docs/PLAN.md` (0 setup → 7 deploy) are built and released. What's left is follow-ups, not new chapters.
+Chapters 0–8 in `docs/PLAN.md` are built. Chapter 8 (admin dashboard) is released with this file; what's left is follow-ups.
 
 ## Done
 
-- Chapters 0–7 released (annotated tags + GitHub Releases): `chapter-setup`, `chapter-api-client`, `chapter-catalog`, `chapter-auth`, `chapter-cart`, `chapter-checkout`, `chapter-realtime` (on `edc5b0e`), `chapter-deploy` (on `e843ba4`, marked latest).
-- Live site: https://nimble-shop.backend-concepts-web.workers.dev (Cloudflare Worker with static assets).
-  - Checked: products load, footer "Live updates on", full page load of `/products/1` at 360 px works (SPA mode).
-  - Checked: `access-control-allow-origin` = the site's address on production `/shop/products` and `/socket.io/` (backend agent updated `CORS_ORIGIN` / `FRONTEND_URL` on Railway).
-- CI/CD (`.github/workflows/ci.yml`): `check` then `deploy` on pushes to `main`. First automatic deploy (run 47007186985) passed; version `b9623d55…` live at 100%.
-  - Secrets set: `CLOUDFLARE_ACCOUNT_ID` (by Claude, from `wrangler whoami`), `CLOUDFLARE_API_TOKEN` (by the user).
-- Socket.IO `order:paid` verified locally (order #11): an independent Node client got `order:paid {"orderId":11,"total":19.99}` at 00:47:32.869Z; the My orders tab showed the toast 13 ms later.
-- `ws` audit fix: `resolutions: { "ws": "^8.23.1" }` in `package.json`; `yarn npm audit --environment production --severity high --recursive` clean; CI green.
+- Chapters 0–7 released earlier (`chapter-setup` … `chapter-deploy`). Chapter 8 → `chapter-admin`, tagged on the commit that adds this file.
+- Live site: https://nimble-shop.backend-concepts-web.workers.dev. Every push to `main` deploys after CI; run 47245096458 (commit `94888ab`) passed.
+- Chapter 8, all checked locally in Chrome at 360 / 768 / 1280, both themes (details per step in `docs/PLAN.md`):
+  - Access: `RequireAuth` → `RequireAdmin`; customers get "Admins only" and never download the admin chunk (`React.lazy`).
+  - Dashboard header inside `/admin`: Home / Products / Orders, "Admin" badge, "View shop" in the account menu.
+  - Home: product, user and sales cards (`/admin/stats`), numbers matched against the API.
+  - Products: search, Published / Drafts filter, sort, pages in the address; publish switch (optimistic, Undo toast on hide).
+  - Add / edit form (`/admin/products/new`, `/admin/products/:id`) with zod rules, server field errors, photo picker in the same Save.
+  - Delete with "Delete for good?" Delete / Keep (focus on Keep); in the table the row's last 3 cells merge while asking.
+  - Orders: every customer's orders, Paid / Not paid filter, items in `<details>`.
+  - Cart: hidden products show "No longer available" + Remove, Pay locked; checkout 409 handled.
+  - Live: an admin save makes an open guest shop tab refetch (seen by Claude); the user saw a renamed product update live in the grid and product page.
+- Removed `@tanstack/react-query-devtools`.
 
 ## In progress
 
-Branch `main`. Uncommitted (to be committed and pushed together with this file):
-
-- `src/features/catalog/SortSelect.tsx`: `name="sort"` on the Sort by `<select>` (fixes Chrome "A form field element should have an id or name attribute"). Typecheck, lint, format, build pass. Every other form field already had an id or name (checked in source and in the browser).
-- `CHANGELOG.md`: Fixed entry for the above.
-- `CLAUDE.md`: chapter table shows `chapter-realtime` and `chapter-deploy` as Released 2026-12-03.
-- `HANDOFF.md`: this file.
+Nothing. `main` = `origin/main` after this file's commit.
 
 ## Files
 
-- `src/realtime/socket.ts` — the one Socket.IO connection; `auth` as a function; reconnects on login/logout only; refresh-once on a refused handshake; status store for the footer.
-- `src/realtime/useLiveUpdates.ts` — events → `invalidateQueries`; toast for `order:paid` (not on `/checkout/success`); refetch on the manager's `reconnect`; skips cart refetch while a cart mutation is pending.
-- `src/realtime/LiveStatus.tsx`, `src/components/Footer.tsx` — "Live updates on / Connecting… / off".
-- `src/components/toast.ts`, `src/components/Toaster.tsx` — toast store + polite live region, 8 s, pauses on hover/focus, max 3.
-- `src/features/orders/` — My orders page (`useOrders`, `OrdersPage`).
-- `src/features/checkout/` — Pay button, success and cancel pages.
-- `wrangler.jsonc` — Worker `nimble-shop`, `assets.directory: ./dist`, `not_found_handling: single-page-application`.
-- `public/_headers` — `/assets/*` immutable for a year; nosniff, referrer policy, `X-Frame-Options: DENY`, permissions policy.
-- `vite.config.ts` — `rolldownOptions.output.codeSplitting` puts `node_modules` in a `vendor` chunk (468 kB / 146 kB gzip; app 64 kB).
-- `.github/workflows/ci.yml` — checks, then deploy of the checked `dist` artifact with `yarn wrangler deploy`.
-- `docs/PLAN.md`, `docs/LEARNING.md`, `CHANGELOG.md`, `README.md` (Deploy section) — kept in step with every commit.
-- `../backend-concepts/utils/socket.utils.ts`, `../backend-concepts/services/checkout.service.ts` — read for event names and where `order:paid` is emitted (only from `GET /checkout/success`, after the DB transaction).
+- `src/features/admin/AdminArea.tsx` — admin routes (lazy chunk).
+- `src/features/admin/AdminHomePage.tsx`, `AdminProductsPage.tsx`, `AdminProductFormPage.tsx`, `AdminOrdersPage.tsx` — the pages.
+- `src/features/admin/useAdminProducts.ts` — list, count, one product, publish (optimistic), save (+ photo), delete.
+- `src/features/admin/ImagePicker.tsx`, `DeleteProductButton.tsx`, `PublishSwitch.tsx` — admin controls.
+- `src/features/admin/adminProductParams.ts`, `adminOrderParams.ts` — filters / sort / page in the address.
+- `src/features/admin/useForbidden.ts` — 403 → "Admins only" + refetch `/auth/me`.
+- `src/features/auth/RequireAdmin.tsx`, `src/features/auth/useAuth.ts` (`useMeQuery`, `useIsAdmin`).
+- `src/components/Header.tsx` (`area` shop / admin), `nav.ts`, `FilterTabs.tsx`, `SortSelect.tsx`, `toast.ts` / `Toaster.tsx` (tones + action button).
+- `src/features/cart/CartPage.tsx`, `useCart.ts` (`removeLine`, `isUnavailable`), `src/features/checkout/` (409).
+- `src/api/queryKeys.ts` — admin product keys live under `['products','admin',…]` (lists vs detail); other admin data under `['admin',…]`.
+- `../backend-concepts/utils/socket.utils.ts` — `emitProductsChanged` (add, update, delete, photo).
 
 ## Decisions
 
-- Hosting: Cloudflare, chosen over Netlify and Railway. Deployed with Wrangler CLI, not the dashboard Git connection, so a red CI never goes live.
-- Wrangler 4.170 `pages project create` turned the project into a Worker and rewrote 5 files (added `@cloudflare/vite-plugin`, changed `yarn preview` to `wrangler dev`). User chose "Worker, minimal": those edits were reverted; only a small `wrangler.jsonc` was kept. Don't re-add the Vite plugin.
-- Wrangler is a dev dependency (same version locally and in CI). The user's own login came from `npx wrangler login` (npx cache, not a global install).
-- Deploy job uploads `dist` from `check` as an artifact and deploys that, not a second build; `concurrency: deploy-production`, `cancel-in-progress: false`.
-- Socket events only trigger HTTP refetches; no data in events.
-- No toast on the success page (it already says "Order #N is paid"). The toast shows in the user's other tabs.
-- `chapter-realtime` tag stays on `edc5b0e` even though the `ws` pin came in `e1aa083`; tags are never moved; the release notes say so.
+- Photo upload is part of the add / edit form (user's request): one Save sends the product, then the photo. Rejected: a separate upload step; a multipart create on the backend (cleaner all-or-nothing, but a backend change). If only the photo fails, the product is kept and the edit page opens with the file still picked.
+- Hide = Undo toast, not a warning popup (one tap back; popups get clicked blindly). Delete = confirm question (no undo possible).
+- Delete question in the table: merged cells (`colSpan={3}`). Rejected: wrapping in the column (tall stack), one-line (stretched the column), floating over the row (covered the row).
+- Dashboard header replaces the shop's links inside `/admin`; "View shop" lives in the account menu (user's option 1). No sub-tabs.
+- Unsaved changes: `beforeunload` only. `useBlocker` needs React Router's data mode (`createBrowserRouter`); left for later.
+- Tests were dropped as a chapter (user: "drop chapter 8 and renumber").
 
 ## Constraints
 
-- Never commit before the user says "commit"; push is a separate OK; "go" starts a step; "release" = tags + GitHub Releases.
-- Keep end-of-step reports short: what was done, one-line problem, next action.
-- Change only this repo; backend changes go as a short written request for the backend agent.
-- Never print secrets (tokens, account email). Pipe values straight into `gh secret set`.
-- Test accounts exist only in the **local** DB: `nimble-fe-test@example.com` / `nimble-test-123`, `nimble-fe-test2@example.com` / `nimble-test-456`. Don't create accounts or write data on production without asking.
-- Don't change the local DB (e.g. making an admin with SQL) without asking.
-- Stripe paths `/checkout/success?session_id=…` and `/checkout/cancel` must stay exactly so.
-- Typing into Stripe's test form via Chrome MCP: click the iframe, Shift+Tab to Email, then one field per call (Tab between them); 6 Tabs after the name field reach Stripe's Pay button, then Enter.
-- Don't use emulation viewport changes during tests (they reload and can log out mid-refresh); use `resize_page`.
+- Never commit before the user says "commit"; push is a separate OK; "go" starts a step.
+- Short end-of-step reports: what was done, one-line problem, next action.
+- Change only this repo; backend changes go as short written requests for the backend agent.
+- Never print secrets. Local admin credentials were given in chat for local testing only; never write them to files.
+- Don't change the local DB without asking. Tests that would write (add, delete, photo upload) were faked in the browser with an openapi-fetch `onRequest` middleware returning a `Response`; publish toggles were put back. Direct MySQL access was refused by the auto-mode classifier: use the API.
+- Test customers (local only): `nimble-fe-test@example.com`, `nimble-fe-test2@example.com` (passwords in the earlier handoff history / ask the user).
+- Use `resize_page`, not viewport emulation, in Chrome tests.
 
 ## Blocked / open
 
-- `products:changed` never seen live: needs an admin. An admin is made only by SQL (`UPDATE users SET role = 'admin' WHERE email = '…';` per the backend README). Ask the user before doing it locally.
-- Logged-in flows on the live site (login, cart, Stripe test payment) not tested: no production test account; ask before creating one.
-- `ws` pin: remove when a newer `engine.io-client` (via `yarn up socket.io-client`) allows `ws` ≥ 8.23; as of 2026-12-03 the latest is 6.6.8 with `ws: ~8.21.0`.
-- Backend follow-up (not ours): Stripe webhook `checkout.session.completed`, so an order is marked paid even if the tab closes before the success page loads. Request text is in the scratchpad note from this session; offer it to the user again.
-- Known gap (in PLAN "Later"): a reload during a token refresh loses the rotated refresh token and logs the user out.
+- Production admin account: none yet. Needed for the production live check (PLAN chapter 8 step 8). The user or the backend agent creates it.
+- `README.md` "Pages and layout" doesn't describe the admin dashboard yet (missed in chapter 8).
+- "Deleted user" row on admin Orders (`user: null`) only type-checked, never seen in the browser.
+- Product #53 "Glass Bottles" appeared in the local DB during the session; not created by Claude.
+- Older items still open: `ws` pin in `package.json`; backend Stripe webhook request; reload during token refresh can log out (PLAN "Later").
 
 ## Next
 
-1. If the uncommitted changes above aren't on `origin/main` yet: run checks, commit, push, watch CI until `check` and `deploy` are green.
-2. Ask the user whether to test logged-in flows on the live site (needs a production account) and `products:changed` (needs a local admin via SQL).
-3. Offer the backend Stripe webhook request; then periodically check `yarn npm info engine.io-client` to drop the `ws` pin.
+1. Update the README (admin dashboard section) and check the "Deleted user" row with a faked response.
+2. Once a production admin exists: log in on the live site and repeat the live check there.
+3. Pick the next follow-up with the user (later items: in-app unsaved-changes guard via data router, live admin Orders, upload progress).
