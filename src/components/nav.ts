@@ -13,6 +13,7 @@ export const adminLinks = [
   { to: '/admin', label: 'Home', end: true, alsoActiveOn: [] },
   { to: '/admin/products', label: 'Products', end: false, alsoActiveOn: [] },
   { to: '/admin/orders', label: 'Orders', end: false, alsoActiveOn: [] },
+  { to: '/admin/users', label: 'Users', end: false, alsoActiveOn: [] },
 ]
 
 export type NavItem = (typeof mainLinks)[number]

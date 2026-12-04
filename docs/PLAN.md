@@ -202,6 +202,16 @@ Before starting: an admin account in the **local** database (made by hand: `UPDA
 
 Checked like every chapter: type-check, lint, format, build, and Chrome at 360 / 768 / 1280 px in both themes, as an admin and as a customer (no Admin link; `/admin` shows "Admins only").
 
+### 9. Admin users — `chapter-admin-users`
+
+Manage users from the dashboard. Backend contract: `../server/docs/ADMIN-USERS-CONTRACT.md` (paged list with search / role / sort, add, edit with optional password, role change, delete, safety rules).
+
+1. Users page `/admin/users`: table from 768 px, cards on phones; search (name or email), All / Customers / Admins, sort, pages, all in the address. "Users" in the dashboard header; Home's counts come from `meta.totalItems`.
+2. Add and edit `/admin/users/new`, `/admin/users/:id` (zod: email, names, password 8–72, optional on edit); `EMAIL_IN_USE` shows under Email.
+3. Role select in the list; delete with a confirm step. Error codes map to messages (`CANNOT_DELETE_SELF`, `CANNOT_CHANGE_OWN_ROLE`, `LAST_ADMIN_DELETE`, `LAST_ADMIN_DEMOTE`); your own row has no bin and a locked role.
+
+Status (2026-12-05): built against the contract with hand-written types (`features/admin/usersApi.ts`); type-check, lint, format and build pass. Browser check at 360 / 768 / 1280 px against the real backend: pending (user). After the backend ships: `yarn gen:api`, then remove the hand-written types.
+
 ## Backend changes this needs
 
 | Change                                                                         | Chapter | Why                                                                                                                                                       |

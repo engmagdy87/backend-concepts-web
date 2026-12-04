@@ -7,6 +7,8 @@ type SearchBoxProps = {
   value: string
   /** Called ~300 ms after typing stops, at once on Enter, and with '' on clear */
   onSearch: (value: string, options: { replace: boolean }) => void
+  /** Label and placeholder; the shop and admin products use the default */
+  label?: string
 }
 
 const DEBOUNCE_MS = 300
@@ -15,7 +17,7 @@ const DEBOUNCE_MS = 300
  * Search as you type, but wait until typing pauses (debounce): "phone" sends one request,
  * not five. Debounced searches replace the history entry; Enter and Clear add one.
  */
-export function SearchBox({ value, onSearch }: SearchBoxProps) {
+export function SearchBox({ value, onSearch, label = 'Search products' }: SearchBoxProps) {
   const [text, setText] = useState(value)
   const input = useRef<HTMLInputElement>(null)
   // The last value we sent (or got from the address), so we don't search the same text twice
@@ -63,7 +65,7 @@ export function SearchBox({ value, onSearch }: SearchBoxProps) {
   return (
     <form role="search" onSubmit={submit} className="relative w-full sm:max-w-md">
       <label htmlFor="product-search" className="sr-only">
-        Search products
+        {label}
       </label>
       <Search
         className="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-muted"
@@ -74,7 +76,7 @@ export function SearchBox({ value, onSearch }: SearchBoxProps) {
         id="product-search"
         type="search"
         enterKeyHint="search"
-        placeholder="Search products"
+        placeholder={label}
         autoComplete="off"
         maxLength={SEARCH_MAX_LENGTH}
         value={text}

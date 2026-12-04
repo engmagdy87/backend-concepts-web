@@ -2,6 +2,14 @@
 
 Notes on frontend concepts practiced in this repo. Newest entries first. Skip chores.
 
+## 2026-12-05 — Errors with a code, and rules the server owns
+
+- A message is for people and can change; a `code` (`LAST_ADMIN_DELETE`) is for the program. Read `error.code` to decide what to show, fall back to `error.message` when there's no code.
+- The safety rules (can't delete yourself, can't remove the last admin) are enforced by the server. The UI hides or locks what it can (no bin on your own row), but still shows the server's refusal clearly: the UI is a hint, the server is the rule.
+- Counting without loading everything: `limit=1` and read `meta.totalItems` (Home's user counts, one request per role).
+- A password field when editing means "leave empty = unchanged". Leave the key out of the request instead of sending `""`.
+- No generated types yet for new endpoints: write the types from the contract in one file, cast the client once, and delete that file after `yarn gen:api`.
+
 ## 2026-12-04 — Delete: ask, because there's no undo
 
 - Hiding got an Undo toast; deleting gets a question. The API can't bring a product back, so the safe moment is before the request.

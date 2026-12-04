@@ -5,7 +5,7 @@ import { formatPrice } from '@/lib/format'
 import { useMe } from '@/features/auth/useAuth'
 import { useAdminStats } from '@/features/admin/useAdminOrders'
 import { useAdminProductCount } from '@/features/admin/useAdminProducts'
-import { useAdminUsers } from '@/features/admin/useAdminUsers'
+import { useAdminUserCount } from '@/features/admin/useAdminUsers'
 
 /** The dashboard's front page: the shop in numbers, each linking to where you act on it */
 export function AdminHomePage() {
@@ -13,9 +13,10 @@ export function AdminHomePage() {
   const total = useAdminProductCount()
   const published = useAdminProductCount('true')
   const drafts = useAdminProductCount('false')
-  const users = useAdminUsers()
+  const users = useAdminUserCount()
+  const customers = useAdminUserCount('customer')
+  const admins = useAdminUserCount('admin')
   const stats = useAdminStats()
-  const admins = users.data?.filter((user) => user.role === 'admin').length
 
   return (
     <section className="space-y-6">
@@ -40,12 +41,17 @@ export function AdminHomePage() {
         <StatCard
           icon={<Users className="size-5" aria-hidden="true" />}
           label="Users"
-          value={users.data?.length}
+          value={users.data}
           failed={users.isError}
           details={[
-            { label: 'customers', value: users.data && users.data.length - (admins ?? 0) },
-            { label: admins === 1 ? 'admin' : 'admins', value: admins },
+            { label: 'customers', value: customers.data, to: '/admin/users?role=customer' },
+            {
+              label: admins.data === 1 ? 'admin' : 'admins',
+              value: admins.data,
+              to: '/admin/users?role=admin',
+            },
           ]}
+          link={{ to: '/admin/users', label: 'Manage users' }}
         />
         <StatCard
           icon={<ReceiptText className="size-5" aria-hidden="true" />}

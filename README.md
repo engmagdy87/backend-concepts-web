@@ -64,6 +64,15 @@ Styling is Tailwind CSS 4. The colors are theme tokens in `src/index.css` (`bg-p
 
 React Router (`src/app/App.tsx`) puts every page inside `Layout` (header, main, footer). Below 1024 px the header shows the logo, cart and a menu button that opens a slide-in menu (`src/components/MobileMenu.tsx`, a native `<dialog>`). Shop, product pages, Log in, Sign up and Cart work (the cart updates at once when you tap − / + / Clear, and downloads a PDF quote), and paying goes through Stripe's test checkout and back to a confirmation page; My orders lists every order with its items and Paid / Not paid status; a live connection to the server (Socket.IO) refreshes products, cart and orders when they change elsewhere and shows its state in the footer; unknown addresses show the 404 page. In `yarn dev`, `/styleguide` shows every color pair, button and badge.
 
+### Admin dashboard
+
+Admins (role `admin`) get a dashboard under `/admin`; customers who open it see the "Admins only" page, and the server answers 403 to them as well. The pages are a separate file (`React.lazy` in `src/app/App.tsx`), downloaded only when an admin opens `/admin`. Code lives in `src/features/admin/`.
+
+- **Home:** order count, paid orders and money taken (over every order, also those of deleted users).
+- **Products:** list with search, status filter and sort; add, edit (with image upload), publish switch and delete.
+- **Users:** list with search (name or email), Customers / Admins filter, sort and pages; add, edit (password optional), change role, delete. Your own row can't be deleted or demoted, and the server refuses removing the last admin (errors shown by code). Deleted users' orders stay.
+- **Orders:** every customer's orders with status filter and paging; each shows its items (title and price as copied at checkout). When the buyer's account was deleted the order stays and the buyer shows as "Deleted user".
+
 ### Dark theme
 
 Light and dark follow the device setting. The switch in the header (or the mobile menu) picks Light, Dark or System and is remembered on that device. Colors are role tokens (`bg-page`, `text-ink`, `bg-primary`, …) whose values change under `.dark`, so pages need no `dark:` classes. Text on a colored background uses its `on-*` token (`bg-primary text-on-primary`, `bg-accent text-on-accent`, `bg-danger text-on-danger`). Logic: `src/lib/theme.ts`; the no-flash script is in `index.html`.

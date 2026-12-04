@@ -8,12 +8,20 @@ export class ApiError extends Error {
   readonly status: number
   /** Per-field problems from a 400 "Invalid body" / "Invalid query", e.g. { price: ['…'] } */
   readonly fieldErrors: Record<string, string[]>
+  /** Machine-readable reason some routes add, e.g. 'EMAIL_IN_USE' (read this, not the message) */
+  readonly code: string | undefined
 
-  constructor(status: number, message: string, fieldErrors: Record<string, string[]> = {}) {
+  constructor(
+    status: number,
+    message: string,
+    fieldErrors: Record<string, string[]> = {},
+    code?: string,
+  ) {
     super(message)
     this.name = 'ApiError'
     this.status = status
     this.fieldErrors = fieldErrors
+    this.code = code
   }
 }
 
@@ -30,6 +38,7 @@ function toApiError(status: number, body: unknown): ApiError {
   const data = (typeof body === 'object' && body !== null ? body : {}) as {
     message?: unknown
     errors?: unknown
+    code?: unknown
   }
   const message =
     typeof data.message === 'string'
@@ -39,7 +48,12 @@ function toApiError(status: number, body: unknown): ApiError {
     typeof data.errors === 'object' && data.errors !== null
       ? (data.errors as Record<string, string[]>)
       : {}
-  return new ApiError(status, message, fieldErrors)
+  return new ApiError(
+    status,
+    message,
+    fieldErrors,
+    typeof data.code === 'string' ? data.code : undefined,
+  )
 }
 
 /**

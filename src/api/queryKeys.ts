@@ -33,6 +33,8 @@ export const queryKeys = {
   // Everything else admin-only lives under 'admin', so logout can drop it all at once
   admin: ['admin'] as const,
   adminUsers: ['admin', 'users'] as const,
+  adminUserList: (query: object) => ['admin', 'users', 'list', query] as const,
+  adminUser: (id: number) => ['admin', 'users', 'detail', id] as const,
   adminOrders: ['admin', 'orders'] as const,
   adminOrderList: (query: AdminOrderListQuery) => ['admin', 'orders', query] as const,
   adminStats: ['admin', 'stats'] as const,

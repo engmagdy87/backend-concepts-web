@@ -3,6 +3,8 @@ import { AdminHomePage } from '@/features/admin/AdminHomePage'
 import { AdminOrdersPage } from '@/features/admin/AdminOrdersPage'
 import { AdminProductFormPage } from '@/features/admin/AdminProductFormPage'
 import { AdminProductsPage } from '@/features/admin/AdminProductsPage'
+import { AdminUserFormPage } from '@/features/admin/AdminUserFormPage'
+import { AdminUsersPage } from '@/features/admin/AdminUsersPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 
 /**
@@ -18,6 +20,9 @@ export default function AdminArea() {
       <Route path="products/new" element={<AdminProductFormPage />} />
       <Route path="products/:id" element={<AdminProductFormPage />} />
       <Route path="orders" element={<AdminOrdersPage />} />
+      <Route path="users" element={<AdminUsersPage />} />
+      <Route path="users/new" element={<AdminUserFormPage />} />
+      <Route path="users/:id" element={<AdminUserFormPage />} />
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
   )
