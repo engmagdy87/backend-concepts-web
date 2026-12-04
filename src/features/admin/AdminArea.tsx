@@ -1,6 +1,7 @@
 import { Route, Routes } from 'react-router'
 import { AdminHomePage } from '@/features/admin/AdminHomePage'
 import { AdminOrdersPage } from '@/features/admin/AdminOrdersPage'
+import { AdminProductFormPage } from '@/features/admin/AdminProductFormPage'
 import { AdminProductsPage } from '@/features/admin/AdminProductsPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 
@@ -14,6 +15,8 @@ export default function AdminArea() {
     <Routes>
       <Route index element={<AdminHomePage />} />
       <Route path="products" element={<AdminProductsPage />} />
+      <Route path="products/new" element={<AdminProductFormPage />} />
+      <Route path="products/:id" element={<AdminProductFormPage />} />
       <Route path="orders" element={<AdminOrdersPage />} />
       <Route path="*" element={<NotFoundPage />} />
     </Routes>

@@ -25,7 +25,9 @@ export const queryKeys = {
     detail: (id: number) => ['products', 'detail', id] as const,
     // Under 'products' on purpose: a products:changed event refreshes the admin lists too
     admin: ['products', 'admin'] as const,
+    adminLists: ['products', 'admin', 'list'] as const,
     adminList: (query: AdminProductListQuery) => ['products', 'admin', 'list', query] as const,
+    adminDetail: (id: number) => ['products', 'admin', 'detail', id] as const,
   },
   me: ['me'] as const,
   // Everything else admin-only lives under 'admin', so logout can drop it all at once

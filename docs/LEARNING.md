@@ -2,6 +2,14 @@
 
 Notes on frontend concepts practiced in this repo. Newest entries first. Skip chores.
 
+## 2026-12-04 — One form to add and edit a product
+
+- Same page for New and Edit: the route decides (`/new` or `/:id`). Edit waits for the product, then opens the form filled in. `key={id}` gives every product a fresh form.
+- The price stays text while you type, so an empty box is "" (not 0) and "9.999" can be refused. It becomes a number only when saving.
+- Rules are checked twice. In the browser (zod) for fast feedback, and on the server (the real rule). A server 400 still lands next to its field.
+- `beforeunload` covers closing or reloading the tab. Links inside the app aren't covered: that needs React Router's `useBlocker`, which only works in its data mode (`createBrowserRouter`). Later.
+- Separate cache keys for the lists and for one product (`['products','admin','list',…]` vs `['products','admin','detail',id]`). The publish switch rewrites list pages only, never a single product.
+
 ## 2026-12-04 — When a product leaves the shop while it's in a cart
 
 - The server is the rule (checkout answers 409); the screen explains it before you hit it: mark the line, leave it out of the total, lock Pay, offer Remove.

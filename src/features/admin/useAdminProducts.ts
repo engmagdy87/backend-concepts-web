@@ -3,6 +3,9 @@ import { api } from '@/api/client'
 import { unwrap } from '@/api/errors'
 import { queryKeys, type AdminProductListQuery } from '@/api/queryKeys'
 import type { PageMeta, Product } from '@/api/schema'
+
+/** What the form sends: POST and PUT take the same four fields (the photo is separate) */
+export type ProductBody = Pick<Product, 'title' | 'price' | 'description' | 'isPublished'>
 import { showToast } from '@/components/toast'
 
 type ProductPage = { data: Product[]; meta: PageMeta }
@@ -48,17 +51,19 @@ export function useSetPublished(product: Product) {
       ),
     onMutate: async (isPublished) => {
       // A list request already on its way would overwrite the flip with the old value
-      await queryClient.cancelQueries({ queryKey: queryKeys.products.admin })
+      await queryClient.cancelQueries({ queryKey: queryKeys.products.adminLists })
       const previous = queryClient.getQueriesData<ProductPage>({
-        queryKey: queryKeys.products.admin,
+        queryKey: queryKeys.products.adminLists,
       })
-      queryClient.setQueriesData<ProductPage>({ queryKey: queryKeys.products.admin }, (page) =>
-        page
-          ? {
-              ...page,
-              data: page.data.map((p) => (p.id === product.id ? { ...p, isPublished } : p)),
-            }
-          : page,
+      queryClient.setQueriesData<ProductPage>(
+        { queryKey: queryKeys.products.adminLists },
+        (page) =>
+          page
+            ? {
+                ...page,
+                data: page.data.map((p) => (p.id === product.id ? { ...p, isPublished } : p)),
+              }
+            : page,
       )
       return { previous }
     },
@@ -84,4 +89,25 @@ export function useSetPublished(product: Product) {
     onSettled: () => queryClient.invalidateQueries({ queryKey: queryKeys.products.all }),
   })
   return mutation
+}
+
+/** One product for the edit form, drafts included */
+export function useAdminProduct(id: number) {
+  return useQuery({
+    queryKey: queryKeys.products.adminDetail(id),
+    queryFn: () => unwrap(api.GET('/admin/products/{id}', { params: { path: { id } } })),
+    select: (response) => response.data,
+  })
+}
+
+/** Add (no id) or update (id) a product. Afterwards every product list and page is old */
+export function useSaveProduct(id?: number) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (body: ProductBody) =>
+      id === undefined
+        ? unwrap(api.POST('/admin/products', { body }))
+        : unwrap(api.PUT('/admin/products/{id}', { params: { path: { id } }, body })),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.products.all }),
+  })
 }

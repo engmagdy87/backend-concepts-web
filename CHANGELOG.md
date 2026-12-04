@@ -59,6 +59,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Admin **Orders** (`/admin/orders`): every customer's orders, newest first, with customer name and email, items (open to see the lines), total and Paid / Not paid; All / Paid / Not paid filter and pages in the address; Home gets a **Sales** card (money taken, orders, paid, not paid) from `GET /admin/stats`. API types regenerated for `GET /admin/orders` and `GET /admin/stats`
 - Cart: a product hidden after it went into the cart shows "No longer available" (grey photo, no link, crossed-out price) with a **Remove** button instead of − / +; the summary leaves it out of the total, explains it, offers to remove it, and locks Pay until it's gone. If checkout still answers 409 (hidden a moment before Pay), its message shows and the cart is fetched again. Hiding happens live: an open cart updates on `products:changed`. API types regenerated
 - Admin Orders: orders of a deleted user (kept by the backend, `userId` / `user` null) show the customer as "Deleted user"; API types regenerated
+- Admin: **add and edit products** (`/admin/products/new`, `/admin/products/:id`): title, price, description and "Show in the shop" (off = draft), checked as you go with the backend's rules; server errors show next to their fields; a toast confirms and links back to the form. The product list gets a **New product** button, and each title opens its form. Closing the tab with unsaved changes asks first
 
 ### Removed
 

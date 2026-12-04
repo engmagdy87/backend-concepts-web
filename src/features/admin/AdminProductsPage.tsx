@@ -1,5 +1,6 @@
-import { ImageOff } from 'lucide-react'
+import { ImageOff, Plus } from 'lucide-react'
 import { useEffect } from 'react'
+import { Link } from 'react-router'
 import type { Product } from '@/api/schema'
 import { ErrorState } from '@/components/ErrorState'
 import { FilterTabs } from '@/components/FilterTabs'
@@ -39,16 +40,23 @@ export function AdminProductsPage() {
   return (
     <section className="space-y-6">
       <title>Products · Admin · Nimble</title>
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-3xl font-bold">Products</h1>
-        {products.data && (
-          <p className="text-muted" aria-live="polite">
-            {products.data.meta.totalItems}{' '}
-            {products.data.meta.totalItems === 1 ? 'product' : 'products'}
-            {params.q && ` for “${params.q}”`}
-          </p>
-        )}
+        <Link
+          to="/admin/products/new"
+          className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary px-4 font-semibold text-on-primary transition-colors hover:bg-accent hover:text-on-accent"
+        >
+          <Plus className="size-4" aria-hidden="true" />
+          New product
+        </Link>
       </div>
+      {products.data && (
+        <p className="-mt-4 text-muted" aria-live="polite">
+          {products.data.meta.totalItems}{' '}
+          {products.data.meta.totalItems === 1 ? 'product' : 'products'}
+          {params.q && ` for “${params.q}”`}
+        </p>
+      )}
 
       <div className="space-y-4">
         <SearchBox value={params.q ?? ''} onSearch={(q, options) => update({ q }, options)} />
@@ -144,7 +152,7 @@ function ProductTable({ products }: { products: Product[] }) {
                 <Thumb product={product} size="size-12" />
               </td>
               <td className="px-4 py-3">
-                <p className="font-semibold">{product.title}</p>
+                <EditLink product={product} />
                 <p className="text-sm text-muted">#{product.id}</p>
               </td>
               <td className="px-4 py-3 text-right whitespace-nowrap tabular-nums">
@@ -169,7 +177,7 @@ function ProductCards({ products }: { products: Product[] }) {
         <li key={product.id} className="flex items-center gap-3 p-3">
           <Thumb product={product} size="size-14" />
           <div className="min-w-0 flex-1 space-y-1">
-            <p className="truncate font-semibold">{product.title}</p>
+            <EditLink product={product} className="block truncate" />
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
               <span className="tabular-nums">{formatPrice(product.price)}</span>
               <PublishSwitch product={product} />
@@ -179,6 +187,19 @@ function ProductCards({ products }: { products: Product[] }) {
         </li>
       ))}
     </ul>
+  )
+}
+
+/** The title opens the edit form (the label says so for screen readers) */
+function EditLink({ product, className = '' }: { product: Product; className?: string }) {
+  return (
+    <Link
+      to={`/admin/products/${product.id}`}
+      aria-label={`Edit ${product.title}`}
+      className={`font-semibold text-primary hover:underline ${className}`}
+    >
+      {product.title}
+    </Link>
   )
 }
 
