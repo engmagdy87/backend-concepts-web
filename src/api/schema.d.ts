@@ -209,7 +209,7 @@ export interface paths {
           'application/json': {
             /** Format: email */
             email: string
-            password: string
+            password?: string
             firstName: string
             lastName: string
           }
@@ -237,13 +237,17 @@ export interface paths {
             'application/json': components['schemas']['ValidationError']
           }
         }
-        /** @description Email already exists */
+        /** @description Email already exists (`EMAIL_IN_USE`) */
         409: {
           headers: {
             [name: string]: unknown
           }
           content: {
-            'application/json': components['schemas']['Message']
+            'application/json': {
+              message: string
+              /** @constant */
+              code: 'EMAIL_IN_USE'
+            }
           }
         }
         /** @description More than 10 sign-ups from your IP in an hour. Wait for `Retry-After` seconds */
@@ -1604,17 +1608,27 @@ export interface paths {
       path?: never
       cookie?: never
     }
-    /** List users */
+    /**
+     * List users
+     * @description Paged: `page` (≥ 1, default 1), `limit` (1–50, default 10). `search` matches first name, last name or email (any case). `role` = `customer` | `admin`. `sort` = `id` | `email` | `firstName` | `lastName` | `role` | `createdAt` (default `id`), `order` = `asc` | `desc`. `meta.totalItems` counts only matching users.
+     */
     get: {
       parameters: {
-        query?: never
+        query?: {
+          page?: number
+          limit?: number
+          search?: string
+          role?: 'customer' | 'admin'
+          sort?: 'id' | 'email' | 'firstName' | 'lastName' | 'role' | 'createdAt'
+          order?: 'asc' | 'desc'
+        }
         header?: never
         path?: never
         cookie?: never
       }
       requestBody?: never
       responses: {
-        /** @description All users */
+        /** @description One page of users */
         200: {
           headers: {
             [name: string]: unknown
@@ -1622,7 +1636,17 @@ export interface paths {
           content: {
             'application/json': {
               data: components['schemas']['User'][]
+              meta: components['schemas']['PageMeta']
             }
+          }
+        }
+        /** @description Invalid query (zod) */
+        400: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': components['schemas']['ValidationError']
           }
         }
         /** @description No token, or an invalid or expired one */
@@ -1788,20 +1812,24 @@ export interface paths {
             'application/json': components['schemas']['Message']
           }
         }
-        /** @description User not found */
+        /** @description User not found (`USER_NOT_FOUND`) */
         404: {
           headers: {
             [name: string]: unknown
           }
           content: {
-            'application/json': components['schemas']['Message']
+            'application/json': {
+              message: string
+              /** @constant */
+              code: 'USER_NOT_FOUND'
+            }
           }
         }
       }
     }
     /**
-     * Replace a user
-     * @description The role can't be changed here.
+     * Edit a user
+     * @description `password` is optional: left out, the password stays. Sent, it is re-hashed and every refresh token of the user is revoked (they must log in again; an access token still works until it expires). The role can't be changed here, use `PATCH /admin/users/{id}/role`.
      */
     put: {
       parameters: {
@@ -1818,7 +1846,7 @@ export interface paths {
           'application/json': {
             /** Format: email */
             email: string
-            password: string
+            password?: string
             firstName: string
             lastName: string
           }
@@ -1864,22 +1892,30 @@ export interface paths {
             'application/json': components['schemas']['Message']
           }
         }
-        /** @description User not found */
+        /** @description User not found (`USER_NOT_FOUND`) */
         404: {
           headers: {
             [name: string]: unknown
           }
           content: {
-            'application/json': components['schemas']['Message']
+            'application/json': {
+              message: string
+              /** @constant */
+              code: 'USER_NOT_FOUND'
+            }
           }
         }
-        /** @description Email already in use */
+        /** @description Email already in use (`EMAIL_IN_USE`) */
         409: {
           headers: {
             [name: string]: unknown
           }
           content: {
-            'application/json': components['schemas']['Message']
+            'application/json': {
+              message: string
+              /** @constant */
+              code: 'EMAIL_IN_USE'
+            }
           }
         }
       }
@@ -1937,13 +1973,30 @@ export interface paths {
             'application/json': components['schemas']['Message']
           }
         }
-        /** @description User not found */
+        /** @description User not found (`USER_NOT_FOUND`) */
         404: {
           headers: {
             [name: string]: unknown
           }
           content: {
-            'application/json': components['schemas']['Message']
+            'application/json': {
+              message: string
+              /** @constant */
+              code: 'USER_NOT_FOUND'
+            }
+          }
+        }
+        /** @description A safety rule stopped it. `code` is `CANNOT_DELETE_SELF` (your own account) or `LAST_ADMIN_DELETE` (the only admin left) */
+        409: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': {
+              message: string
+              /** @enum {string} */
+              code: 'CANNOT_DELETE_SELF' | 'LAST_ADMIN_DELETE'
+            }
           }
         }
       }
@@ -1951,6 +2004,111 @@ export interface paths {
     options?: never
     head?: never
     patch?: never
+    trace?: never
+  }
+  '/admin/users/{id}/role': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    /**
+     * Change a user's role
+     * @description You can't change your own role, and the last admin can't be demoted.
+     */
+    patch: {
+      parameters: {
+        query?: never
+        header?: never
+        path: {
+          /** @description A positive whole number */
+          id: number
+        }
+        cookie?: never
+      }
+      requestBody?: {
+        content: {
+          'application/json': {
+            /** @enum {string} */
+            role: 'customer' | 'admin'
+          }
+        }
+      }
+      responses: {
+        /** @description Role updated */
+        200: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': {
+              message: string
+              data: components['schemas']['User']
+            }
+          }
+        }
+        /** @description Invalid body (zod) */
+        400: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': components['schemas']['ValidationError']
+          }
+        }
+        /** @description No token, or an invalid or expired one */
+        401: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': components['schemas']['Message']
+          }
+        }
+        /** @description Logged in, but not an admin */
+        403: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': components['schemas']['Message']
+          }
+        }
+        /** @description User not found (`USER_NOT_FOUND`) */
+        404: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': {
+              message: string
+              /** @constant */
+              code: 'USER_NOT_FOUND'
+            }
+          }
+        }
+        /** @description A safety rule stopped it. `code` is `CANNOT_CHANGE_OWN_ROLE` or `LAST_ADMIN_DEMOTE` */
+        409: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': {
+              message: string
+              /** @enum {string} */
+              code: 'CANNOT_CHANGE_OWN_ROLE' | 'LAST_ADMIN_DEMOTE'
+            }
+          }
+        }
+      }
+    }
     trace?: never
   }
   '/admin/orders': {

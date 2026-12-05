@@ -63,12 +63,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Admin: **product photo** in the add / edit form: choose or drop a JPEG, PNG or WebP (up to 2 MB, checked before sending), preview it, and it uploads with the same Save. If only the photo fails, the product is kept and its edit page opens with the photo still picked to try again
 - Admin: **delete a product** from its list row or its edit page, after "Delete for good?" (focus starts on Keep). The shop, lists and carts refresh; past orders keep their copied title and price
 - Checked live updates from the admin: saving a product makes an open shop tab (logged out, another browser profile) fetch it again without a reload
-- Admin Users page (`/admin/users`, "Users" in the dashboard header): list with pages, search by name or email, Customers / Admins filter and sort (all in the address); add and edit a user (`/admin/users/new`, `/admin/users/:id`, password optional when editing, with a "Confirm password" checked in the browser only); change a role from the list; delete with a confirm step. The server's safety rules show as clear messages by error code (`CANNOT_DELETE_SELF`, `CANNOT_CHANGE_OWN_ROLE`, `LAST_ADMIN_DELETE`, `LAST_ADMIN_DEMOTE`, `EMAIL_IN_USE`). Your own row has no delete and a locked role. Types are hand-written from the backend contract until `yarn gen:api` knows the new endpoints
+- Admin Users page (`/admin/users`, "Users" in the dashboard header): list with pages, search by name or email, Customers / Admins filter and sort (all in the address); add and edit a user (`/admin/users/new`, `/admin/users/:id`, password optional when editing, with a "Confirm password" checked in the browser only); change a role from the list; delete with a confirm step. The server's safety rules show as clear messages by error code (`CANNOT_DELETE_SELF`, `CANNOT_CHANGE_OWN_ROLE`, `LAST_ADMIN_DELETE`, `LAST_ADMIN_DEMOTE`, `EMAIL_IN_USE`). Your own row has no delete and a locked role.
 - `ApiError.code`: the `code` some backend errors carry
 - README: admin dashboard section
 
 ### Changed
 
+- Admin users types now come from the generated API schema (`yarn gen:api` against the live backend); the hand-written copy in `usersApi.ts` is gone
 - Home's user counts use `meta.totalItems` per role (the users list is now paged)
 
 ### Removed

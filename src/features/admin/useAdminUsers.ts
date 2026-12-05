@@ -1,9 +1,9 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { api } from '@/api/client'
 import { unwrap } from '@/api/errors'
 import { queryKeys } from '@/api/queryKeys'
 import { showToast } from '@/components/toast'
 import {
-  usersApi,
   userErrorMessage,
   type AdminUser,
   type AdminUserListQuery,
@@ -16,7 +16,7 @@ import {
 export function useAdminUsers(query: AdminUserListQuery) {
   return useQuery({
     queryKey: queryKeys.adminUserList(query),
-    queryFn: () => unwrap(usersApi.GET('/admin/users', { params: { query } })),
+    queryFn: () => unwrap(api.GET('/admin/users', { params: { query } })),
     placeholderData: keepPreviousData,
   })
 }
@@ -26,7 +26,7 @@ export function useAdminUserCount(role?: UserRole) {
   const query: AdminUserListQuery = { page: 1, limit: 1, ...(role && { role }) }
   return useQuery({
     queryKey: queryKeys.adminUserList(query),
-    queryFn: () => unwrap(usersApi.GET('/admin/users', { params: { query } })),
+    queryFn: () => unwrap(api.GET('/admin/users', { params: { query } })),
     select: (page) => page.meta.totalItems,
   })
 }
@@ -34,7 +34,7 @@ export function useAdminUserCount(role?: UserRole) {
 export function useAdminUser(id: number) {
   return useQuery({
     queryKey: queryKeys.adminUser(id),
-    queryFn: () => unwrap(usersApi.GET('/admin/users/{id}', { params: { path: { id } } })),
+    queryFn: () => unwrap(api.GET('/admin/users/{id}', { params: { path: { id } } })),
     select: (response) => response.data,
   })
 }
@@ -49,9 +49,9 @@ export function useSaveUser(id?: number) {
   return useMutation({
     mutationFn: (body: CreateUserBody | UpdateUserBody) =>
       id === undefined
-        ? unwrap(usersApi.POST('/admin/users', { body: body as CreateUserBody }))
+        ? unwrap(api.POST('/admin/users', { body: body as CreateUserBody }))
         : unwrap(
-            usersApi.PUT('/admin/users/{id}', {
+            api.PUT('/admin/users/{id}', {
               params: { path: { id } },
               body: body as UpdateUserBody,
             }),
@@ -65,7 +65,7 @@ export function useChangeRole(user: AdminUser) {
   return useMutation({
     mutationFn: (role: UserRole) =>
       unwrap(
-        usersApi.PATCH('/admin/users/{id}/role', {
+        api.PATCH('/admin/users/{id}/role', {
           params: { path: { id: user.id } },
           body: { role },
         }),
@@ -89,7 +89,7 @@ export function useDeleteUser(user: AdminUser) {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: () =>
-      unwrap(usersApi.DELETE('/admin/users/{id}', { params: { path: { id: user.id } } })),
+      unwrap(api.DELETE('/admin/users/{id}', { params: { path: { id: user.id } } })),
     onSuccess: () => {
       queryClient.removeQueries({ queryKey: queryKeys.adminUser(user.id) })
       showToast({ title: `Deleted ${user.firstName} ${user.lastName}` })

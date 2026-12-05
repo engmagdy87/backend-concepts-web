@@ -210,7 +210,7 @@ Manage users from the dashboard. Backend contract: `../server/docs/ADMIN-USERS-C
 2. Add and edit `/admin/users/new`, `/admin/users/:id` (zod: email, names, password 8–72, optional on edit); `EMAIL_IN_USE` shows under Email.
 3. Role select in the list; delete with a confirm step. Error codes map to messages (`CANNOT_DELETE_SELF`, `CANNOT_CHANGE_OWN_ROLE`, `LAST_ADMIN_DELETE`, `LAST_ADMIN_DEMOTE`); your own row has no bin and a locked role.
 
-Status (2026-12-05): built against the contract with hand-written types (`features/admin/usersApi.ts`); type-check, lint, format and build pass. Browser check at 360 / 768 / 1280 px against the real backend: pending (user). After the backend ships: `yarn gen:api`, then remove the hand-written types.
+Status (2026-12-05): built against the contract; types regenerated from the live backend with `yarn gen:api` (2026-12-05); type-check, lint, format and build pass. Browser check at 360 / 768 / 1280 px against the real backend: pending (user).
 
 ## Backend changes this needs
 
