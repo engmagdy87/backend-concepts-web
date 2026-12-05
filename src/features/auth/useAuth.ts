@@ -90,7 +90,7 @@ export function useSignup() {
 }
 
 /** Forget the session in this browser and drop every cached query that belonged to the user */
-function useForgetUser() {
+export function useForgetUser() {
   const queryClient = useQueryClient()
   return () => {
     clearSession()

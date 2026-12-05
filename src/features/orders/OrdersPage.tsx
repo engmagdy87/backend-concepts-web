@@ -1,30 +1,55 @@
 import { Package } from 'lucide-react'
-import { Link } from 'react-router'
-import type { Order } from '@/api/schema'
+import { Link, useSearchParams } from 'react-router'
 import { ErrorState } from '@/components/ErrorState'
-import { OrderStatusBadge } from '@/features/orders/OrderStatusBadge'
+import { Pagination } from '@/components/Pagination'
+import { OrderCard } from '@/features/orders/OrderCard'
 import { useOrders } from '@/features/orders/useOrders'
-import { formatDateTime, formatPrice } from '@/lib/format'
+
+/** The page lives in the address (?page=2); a bad value means page 1 */
+function usePageParam() {
+  const [searchParams] = useSearchParams()
+  const page = Number(searchParams.get('page'))
+  return Number.isInteger(page) && page >= 1 ? page : 1
+}
 
 export function OrdersPage() {
-  const orders = useOrders()
+  const page = usePageParam()
+  const orders = useOrders(page)
+  const loadingNewPage = orders.isPlaceholderData
 
   return (
     <section className="space-y-6">
       <title>My orders · Nimble</title>
-      <h1 className="text-3xl font-bold">My orders</h1>
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h1 className="text-3xl font-bold">My orders</h1>
+        {orders.data && orders.data.meta.totalItems > 0 && (
+          <p className="text-muted" aria-live="polite">
+            {orders.data.meta.totalItems} {orders.data.meta.totalItems === 1 ? 'order' : 'orders'}
+          </p>
+        )}
+      </div>
 
       {orders.data ? (
-        orders.data.length === 0 ? (
-          <NoOrders />
+        orders.data.data.length === 0 ? (
+          orders.data.meta.totalItems === 0 ? (
+            <NoOrders />
+          ) : (
+            <PastTheEnd />
+          )
         ) : (
-          <ol className="space-y-4">
-            {orders.data.map((order) => (
-              <li key={order.id}>
-                <OrderCard order={order} />
-              </li>
-            ))}
-          </ol>
+          <>
+            <ol
+              className={`space-y-4 transition-opacity ${loadingNewPage ? 'opacity-60' : ''}`}
+              aria-busy={loadingNewPage}
+            >
+              {orders.data.data.map((order) => (
+                <li key={order.id}>
+                  <OrderCard order={order} asLink />
+                </li>
+              ))}
+            </ol>
+            <Pagination meta={orders.data.meta} />
+          </>
         )
       ) : orders.isError ? (
         <ErrorState message={orders.error.message} onRetry={() => orders.refetch()} />
@@ -32,66 +57,6 @@ export function OrdersPage() {
         <OrdersSkeleton />
       )}
     </section>
-  )
-}
-
-function OrderCard({ order }: { order: Order }) {
-  const count = order.items.reduce((sum, item) => sum + item.quantity, 0)
-  const paid = order.status === 'paid'
-
-  return (
-    <article
-      aria-labelledby={`order-${order.id}`}
-      className="rounded-xl border border-line bg-surface"
-    >
-      <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-line p-4 sm:px-6">
-        <div>
-          <h2 id={`order-${order.id}`} className="text-lg font-semibold">
-            Order #{order.id}
-          </h2>
-          <p className="text-sm text-muted">
-            <time dateTime={order.createdAt}>{formatDateTime(order.createdAt)}</time> · {count}{' '}
-            {count === 1 ? 'item' : 'items'}
-          </p>
-        </div>
-        <div className="flex items-center gap-3">
-          <OrderStatusBadge paid={paid} />
-          <p className="text-lg font-bold text-ink">{formatPrice(order.total)}</p>
-        </div>
-      </header>
-
-      <ul className="divide-y divide-line px-4 sm:px-6">
-        {order.items.map((item) => (
-          <li key={item.id} className="flex justify-between gap-4 py-3">
-            <div className="min-w-0">
-              {/* Title and price were copied at checkout; the product may be gone since */}
-              {item.productId !== null ? (
-                <Link
-                  to={`/products/${item.productId}`}
-                  className="font-medium text-primary hover:underline"
-                >
-                  {item.title}
-                </Link>
-              ) : (
-                <span className="font-medium text-ink">{item.title}</span>
-              )}
-              <p className="text-sm text-muted">
-                {item.quantity} × {formatPrice(item.price)}
-              </p>
-            </div>
-            <p className="shrink-0 font-semibold text-ink">
-              {formatPrice((Math.round(item.price * 100) * item.quantity) / 100)}
-            </p>
-          </li>
-        ))}
-      </ul>
-
-      {!paid && (
-        <p className="border-t border-line px-4 py-3 text-sm text-muted sm:px-6">
-          Checkout was started but not finished. Nothing was charged.
-        </p>
-      )}
-    </article>
   )
 }
 
@@ -106,6 +71,18 @@ function NoOrders() {
         className="inline-flex min-h-11 items-center rounded-lg bg-primary px-5 font-semibold text-on-primary transition-colors hover:bg-accent hover:text-on-accent"
       >
         Start shopping
+      </Link>
+    </div>
+  )
+}
+
+/** ?page=99 on a list with fewer pages */
+function PastTheEnd() {
+  return (
+    <div className="mx-auto flex max-w-md flex-col items-center gap-4 rounded-xl border border-line bg-surface p-8 text-center">
+      <p className="text-lg font-semibold text-ink">No orders on this page</p>
+      <Link to="/orders" className="min-h-11 font-semibold text-primary hover:underline">
+        Back to the first page
       </Link>
     </div>
   )

@@ -1,4 +1,4 @@
-import { LogOut, MonitorSmartphone, Store, UserRound } from 'lucide-react'
+import { LogOut, MonitorSmartphone, Settings, Store, UserRound } from 'lucide-react'
 import { Link, NavLink } from 'react-router'
 import { AccountMenu } from '@/components/AccountMenu'
 import { navLinkClass } from '@/components/nav'
@@ -71,6 +71,10 @@ export function AccountLinks({ variant, onDone, inAdmin = false }: AccountLinksP
           View shop
         </Link>
       )}
+      <Link to="/account" onClick={onDone} className={itemClass}>
+        <Settings className="size-5" aria-hidden="true" />
+        My account
+      </Link>
       <button type="button" onClick={doLogout} className={itemClass}>
         <LogOut className="size-5" aria-hidden="true" />
         Log out

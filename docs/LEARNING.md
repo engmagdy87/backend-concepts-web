@@ -2,6 +2,17 @@
 
 Notes on frontend concepts practiced in this repo. Newest entries first. Skip chores.
 
+## 2026-12-05 — My account: a password confirms the risky changes
+
+- Name changes are low-risk; changing the email, the password or deleting the account asks for the current password again. A stolen open tab shouldn't be enough to take over or erase an account. The extra field appears only when it's needed (email differs from the saved one).
+- A "wrong password" answer is a 400 with a `code`, never a 401: this client treats 401 as "access token expired", refreshes and retries, which would hide the real message. Pick error status codes with the client's rules in mind, and read `error.code`.
+- After changing the password the server logs out every device and answers with a fresh token pair for this one. Store it exactly like a login (`setSession`), or the next request fails.
+- After a save, put the server's answer into the cache (`setQueryData`) instead of refetching: the header's "Hi, name" updates at once.
+- After deleting the account, drop everything cached for the user (me, cart, orders) so the next person on this browser sees nothing stale.
+- "Not found" and "not yours" look the same (404) on purpose: the server never confirms that someone else's order exists.
+- The page number lives in the address (`?page=2`), so reload, back and sharing keep the place; `keepPreviousData` keeps the old page on screen while the next loads.
+- Hand-written types for endpoints the generated schema doesn't know yet: one small file, one cast of the client, removed after `yarn gen:api`.
+
 ## 2026-12-05 — Errors with a code, and rules the server owns
 
 - A message is for people and can change; a `code` (`LAST_ADMIN_DELETE`) is for the program. Read `error.code` to decide what to show, fall back to `error.message` when there's no code.

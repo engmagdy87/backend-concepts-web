@@ -1,4 +1,4 @@
-import { ChevronDown, LogOut, MonitorSmartphone, Store, UserRound } from 'lucide-react'
+import { ChevronDown, LogOut, MonitorSmartphone, Settings, Store, UserRound } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 import { Link } from 'react-router'
 
@@ -80,6 +80,10 @@ export function AccountMenu({
               View shop
             </Link>
           )}
+          <Link to="/account" onClick={() => setOpen(false)} className={itemClass}>
+            <Settings className="size-5" aria-hidden="true" />
+            My account
+          </Link>
           <button type="button" onClick={choose(onLogout)} className={itemClass}>
             <LogOut className="size-5" aria-hidden="true" />
             Log out

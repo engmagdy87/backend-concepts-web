@@ -25,6 +25,7 @@ function needsLogin(path: string, method: string): boolean {
   return (
     path === '/auth/me' ||
     path === '/auth/logout-all' ||
+    path === '/auth/change-password' ||
     path.startsWith('/cart') ||
     path.startsWith('/orders') ||
     path.startsWith('/admin') ||

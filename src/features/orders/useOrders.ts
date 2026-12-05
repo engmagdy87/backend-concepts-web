@@ -1,16 +1,29 @@
-import { useQuery } from '@tanstack/react-query'
-import { api } from '@/api/client'
-import { unwrap } from '@/api/errors'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { accountApi } from '@/api/accountTypes'
 import { queryKeys } from '@/api/queryKeys'
 import { useIsLoggedIn } from '@/features/auth/useAuth'
 
-/** My orders, newest first, each with its items (the server sorts them) */
-export function useOrders() {
+export const ORDERS_PAGE_SIZE = 10
+
+/** One page of my orders, newest first, each with its items (the server sorts them) */
+export function useOrders(page: number) {
+  const isLoggedIn = useIsLoggedIn()
+  const query = { page, limit: ORDERS_PAGE_SIZE }
+  return useQuery({
+    queryKey: queryKeys.orderList(query),
+    queryFn: () => accountApi.orders(query),
+    placeholderData: keepPreviousData,
+    enabled: isLoggedIn,
+  })
+}
+
+/** One of my orders. The server answers 404 ORDER_NOT_FOUND for a missing or someone else's order */
+export function useOrder(id: number | null) {
   const isLoggedIn = useIsLoggedIn()
   return useQuery({
-    queryKey: queryKeys.orders,
-    queryFn: () => unwrap(api.GET('/orders')),
+    queryKey: queryKeys.order(id ?? 0),
+    queryFn: () => accountApi.order(id as number),
     select: (response) => response.data,
-    enabled: isLoggedIn,
+    enabled: isLoggedIn && id !== null,
   })
 }

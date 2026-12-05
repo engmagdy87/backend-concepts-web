@@ -40,4 +40,6 @@ export const queryKeys = {
   adminStats: ['admin', 'stats'] as const,
   cart: ['cart'] as const,
   orders: ['orders'] as const,
+  orderList: (query: object) => ['orders', 'list', query] as const,
+  order: (id: number) => ['orders', 'detail', id] as const,
 }
