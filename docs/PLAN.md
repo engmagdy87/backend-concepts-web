@@ -210,7 +210,7 @@ Manage users from the dashboard. Backend contract: `../server/docs/ADMIN-USERS-C
 2. Add and edit `/admin/users/new`, `/admin/users/:id` (zod: email, names, password 8–72, optional on edit); `EMAIL_IN_USE` shows under Email.
 3. Role select in the list; delete with a confirm step. Error codes map to messages (`CANNOT_DELETE_SELF`, `CANNOT_CHANGE_OWN_ROLE`, `LAST_ADMIN_DELETE`, `LAST_ADMIN_DEMOTE`); your own row has no bin and a locked role.
 
-Status (2026-12-05): built against the contract; types regenerated from the live backend with `yarn gen:api` (2026-12-05); type-check, lint, format and build pass. Browser check at 360 / 768 / 1280 px against the real backend: pending (user).
+Status (2026-12-05): built against the contract; types regenerated from the live backend with `yarn gen:api` (2026-12-05); type-check, lint, format and build pass. Browser check at 360 / 768 / 1280 px and Postman against the live site: ✅ done by the user (2026-12-05).
 
 ### 10. My account — `chapter-my-account`
 
@@ -220,7 +220,7 @@ Customers manage their own account. Backend contract: `../server/docs/MY-ACCOUNT
 2. One order `/orders/:id`: the same card as the list; a missing or someone else's order (404 `ORDER_NOT_FOUND`) shows "Order not found" with a way back.
 3. Account page `/account` (menu item "My account", desktop menu and mobile menu): profile form (name, email; a changed email asks for the current password), change password (current, new, confirm; new token pair stored, other devices logged out), delete my account (danger zone, password + confirm step; then tokens and caches dropped, back to the shop). Errors by code: `WRONG_PASSWORD`, `CURRENT_PASSWORD_REQUIRED`, `SAME_PASSWORD`, `EMAIL_IN_USE`, `LAST_ADMIN_DELETE`, `TOO_MANY_ATTEMPTS`, `USER_NOT_FOUND`.
 
-Status (2026-12-05): built against the contract; types regenerated from the live backend with `yarn gen:api` (2026-12-05); type-check, lint, format and build pass. Browser check at 360 / 768 / 1280 px against the real backend: pending (user).
+Status (2026-12-05): built against the contract; types regenerated from the live backend with `yarn gen:api` (2026-12-05); type-check, lint, format and build pass. Browser check at 360 / 768 / 1280 px and Postman against the live site: ✅ done by the user (2026-12-05).
 
 ## Backend changes this needs
 
