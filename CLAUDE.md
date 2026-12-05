@@ -29,6 +29,7 @@ Follow the shared workflow guide: https://github.com/engmagdy87/backend-concepts
 | 7. Deploy            | `chapter-deploy`      | Released 2026-12-03 |
 | 8. Admin dashboard   | `chapter-admin`       | Released 2026-12-04 |
 | 9. Admin users       | `chapter-admin-users` | Released 2026-12-05 |
+| 10. My account       | `chapter-my-account`  | Released 2026-12-05 |
 
 ## Facts
 
