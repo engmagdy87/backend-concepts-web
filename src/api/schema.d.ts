@@ -644,6 +644,290 @@ export interface paths {
     }
     put?: never
     post?: never
+    /**
+     * Delete my account
+     * @description Needs `currentPassword` in the JSON body. Deletes the user, their cart and all refresh tokens. Their orders stay (`userId` becomes null). The only admin can't delete themselves (409 `LAST_ADMIN_DELETE`). The client must drop its tokens.
+     */
+    delete: {
+      parameters: {
+        query?: never
+        header?: never
+        path?: never
+        cookie?: never
+      }
+      requestBody?: {
+        content: {
+          'application/json': {
+            currentPassword: string
+          }
+        }
+      }
+      responses: {
+        /** @description Account deleted */
+        200: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': components['schemas']['Message']
+          }
+        }
+        /** @description Invalid body (zod), or `code` `WRONG_PASSWORD` */
+        400: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': {
+              message: string
+              /** @constant */
+              code?: 'WRONG_PASSWORD'
+              errors?: {
+                [key: string]: string[]
+              }
+            }
+          }
+        }
+        /** @description No token, or an invalid or expired one */
+        401: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': components['schemas']['Message']
+          }
+        }
+        /** @description User not found (`USER_NOT_FOUND`) */
+        404: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': {
+              message: string
+              /** @constant */
+              code: 'USER_NOT_FOUND'
+            }
+          }
+        }
+        /** @description You are the only admin (`LAST_ADMIN_DELETE`) */
+        409: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': {
+              message: string
+              /** @constant */
+              code: 'LAST_ADMIN_DELETE'
+            }
+          }
+        }
+        /** @description More than 10 failed logins from your IP in 15 minutes (shared with /auth/token). Wait for `Retry-After` seconds */
+        429: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': components['schemas']['Message']
+          }
+        }
+      }
+    }
+    options?: never
+    head?: never
+    /**
+     * Edit my profile
+     * @description Send only what changes (at least one of `firstName`, `lastName`, `email`). Changing the **email** also needs `currentPassword`; name-only changes don't. Tokens are not revoked (the access token keeps the old email until it expires).
+     */
+    patch: {
+      parameters: {
+        query?: never
+        header?: never
+        path?: never
+        cookie?: never
+      }
+      requestBody?: {
+        content: {
+          'application/json': {
+            firstName?: string
+            lastName?: string
+            /** Format: email */
+            email?: string
+            currentPassword?: string
+          }
+        }
+      }
+      responses: {
+        /** @description Profile updated */
+        200: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': {
+              message: string
+              data: components['schemas']['User']
+            }
+          }
+        }
+        /** @description Invalid body (zod), or `code`: `CURRENT_PASSWORD_REQUIRED` (email change without it), `WRONG_PASSWORD`. Never 401: a 401 means an expired token */
+        400: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': {
+              message: string
+              /** @enum {string} */
+              code?: 'CURRENT_PASSWORD_REQUIRED' | 'WRONG_PASSWORD'
+              errors?: {
+                [key: string]: string[]
+              }
+            }
+          }
+        }
+        /** @description No token, or an invalid or expired one */
+        401: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': components['schemas']['Message']
+          }
+        }
+        /** @description User not found (`USER_NOT_FOUND`) */
+        404: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': {
+              message: string
+              /** @constant */
+              code: 'USER_NOT_FOUND'
+            }
+          }
+        }
+        /** @description Email already in use (`EMAIL_IN_USE`) */
+        409: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': {
+              message: string
+              /** @constant */
+              code: 'EMAIL_IN_USE'
+            }
+          }
+        }
+        /** @description More than 10 failed logins from your IP in 15 minutes (shared with /auth/token). Wait for `Retry-After` seconds */
+        429: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': components['schemas']['Message']
+          }
+        }
+      }
+    }
+    trace?: never
+  }
+  '/auth/change-password': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Change my password
+     * @description All refresh tokens are revoked (every other device is logged out), and **this device gets a new token pair**, so it stays logged in: replace the stored tokens. Other devices' access tokens work until they expire (at most 15 minutes).
+     */
+    post: {
+      parameters: {
+        query?: never
+        header?: never
+        path?: never
+        cookie?: never
+      }
+      requestBody?: {
+        content: {
+          'application/json': {
+            currentPassword: string
+            newPassword: string
+          }
+        }
+      }
+      responses: {
+        /** @description Password changed. New tokens for this device */
+        200: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': {
+              message: string
+              data: {
+                accessToken: string
+                refreshToken: string
+              }
+            }
+          }
+        }
+        /** @description Invalid body (zod), or `code`: `WRONG_PASSWORD`, `SAME_PASSWORD` */
+        400: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': {
+              message: string
+              /** @enum {string} */
+              code?: 'WRONG_PASSWORD' | 'SAME_PASSWORD'
+              errors?: {
+                [key: string]: string[]
+              }
+            }
+          }
+        }
+        /** @description No token, or an invalid or expired one */
+        401: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': components['schemas']['Message']
+          }
+        }
+        /** @description User not found (`USER_NOT_FOUND`) */
+        404: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': {
+              message: string
+              /** @constant */
+              code: 'USER_NOT_FOUND'
+            }
+          }
+        }
+        /** @description More than 10 failed logins from your IP in 15 minutes (shared with /auth/token). Wait for `Retry-After` seconds */
+        429: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': components['schemas']['Message']
+          }
+        }
+      }
+    }
     delete?: never
     options?: never
     head?: never
@@ -1100,18 +1384,21 @@ export interface paths {
     }
     /**
      * My orders
-     * @description Newest first, with their items.
+     * @description Newest first, with their items. Paged: `page` (≥ 1, default 1), `limit` (1–50, default 10).
      */
     get: {
       parameters: {
-        query?: never
+        query?: {
+          page?: number
+          limit?: number
+        }
         header?: never
         path?: never
         cookie?: never
       }
       requestBody?: never
       responses: {
-        /** @description Your orders */
+        /** @description One page of your orders */
         200: {
           headers: {
             [name: string]: unknown
@@ -1119,6 +1406,82 @@ export interface paths {
           content: {
             'application/json': {
               data: components['schemas']['Order'][]
+              meta: components['schemas']['PageMeta']
+            }
+          }
+        }
+        /** @description Invalid query (zod) */
+        400: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': components['schemas']['ValidationError']
+          }
+        }
+        /** @description No token, or an invalid or expired one */
+        401: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': components['schemas']['Message']
+          }
+        }
+      }
+    }
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/orders/{id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * One of my orders
+     * @description Someone else's order looks the same as a missing one: 404 `ORDER_NOT_FOUND` (never 403).
+     */
+    get: {
+      parameters: {
+        query?: never
+        header?: never
+        path: {
+          /** @description A positive whole number */
+          id: number
+        }
+        cookie?: never
+      }
+      requestBody?: never
+      responses: {
+        /** @description The order, with its items */
+        200: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': {
+              data: components['schemas']['Order']
+            }
+          }
+        }
+        /** @description id is not a positive whole number (`INVALID_ID`) */
+        400: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': {
+              message: string
+              /** @constant */
+              code: 'INVALID_ID'
             }
           }
         }
@@ -1129,6 +1492,19 @@ export interface paths {
           }
           content: {
             'application/json': components['schemas']['Message']
+          }
+        }
+        /** @description No such order of yours (`ORDER_NOT_FOUND`) */
+        404: {
+          headers: {
+            [name: string]: unknown
+          }
+          content: {
+            'application/json': {
+              message: string
+              /** @constant */
+              code: 'ORDER_NOT_FOUND'
+            }
           }
         }
       }

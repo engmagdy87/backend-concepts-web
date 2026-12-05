@@ -1,5 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { accountApi } from '@/api/accountTypes'
+import { api } from '@/api/client'
+import { unwrap } from '@/api/errors'
 import { queryKeys } from '@/api/queryKeys'
 import { useIsLoggedIn } from '@/features/auth/useAuth'
 
@@ -11,7 +12,7 @@ export function useOrders(page: number) {
   const query = { page, limit: ORDERS_PAGE_SIZE }
   return useQuery({
     queryKey: queryKeys.orderList(query),
-    queryFn: () => accountApi.orders(query),
+    queryFn: () => unwrap(api.GET('/orders', { params: { query } })),
     placeholderData: keepPreviousData,
     enabled: isLoggedIn,
   })
@@ -22,7 +23,7 @@ export function useOrder(id: number | null) {
   const isLoggedIn = useIsLoggedIn()
   return useQuery({
     queryKey: queryKeys.order(id ?? 0),
-    queryFn: () => accountApi.order(id as number),
+    queryFn: () => unwrap(api.GET('/orders/{id}', { params: { path: { id: id as number } } })),
     select: (response) => response.data,
     enabled: isLoggedIn && id !== null,
   })

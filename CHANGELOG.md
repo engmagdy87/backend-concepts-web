@@ -11,7 +11,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - My account page `/account` (linked from the account menu and the mobile menu): edit first / last name and email (a changed email asks for the current password), change password (current, new, confirm, eye toggles; this device stays logged in with the new tokens the server sends, other devices are logged out), and a "Delete my account" danger zone (password + "Delete for good" step, then logged out and sent to the shop). Clear message per error code (`WRONG_PASSWORD`, `EMAIL_IN_USE`, `SAME_PASSWORD`, `LAST_ADMIN_DELETE`, `TOO_MANY_ATTEMPTS`, …)
 - One order's page `/orders/:id`, opened from My orders; a missing or someone else's order shows "Order not found"
 - My orders is paged (`?page=2`, 10 per page) with the Previous / Next / numbers navigation
-- Hand-written types for the new endpoints in `src/api/accountTypes.ts` (replace with `yarn gen:api` after the backend is deployed)
 - Vite 8 + React 19 + TypeScript 7 (strict) project; dev server on port 3000 (`strictPort`); `@/` import alias for `src/`; Node 22 and Yarn 4 pinned
 - Tailwind CSS 4 with the Citrus Atelier colors as theme tokens (`bg-primary`, `bg-page`, `text-ink`, `text-muted`, `border-line`, …); cream page, ink text at 16px, plum headings, plum keyboard focus ring, hand cursor on buttons
 - Prettier (with Tailwind class sorting): `yarn format`, `yarn format:check`; oxlint for linting (`yarn lint`)
@@ -73,7 +72,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
-- Admin users types now come from the generated API schema (`yarn gen:api` against the live backend); the hand-written copy in `usersApi.ts` is gone
+- Admin users types now come from the generated API schema (`yarn gen:api` against the live backend); the hand-written copy in `usersApi.ts` is gone. Same for My account and orders: `src/api/accountTypes.ts` is removed
 - Home's user counts use `meta.totalItems` per role (the users list is now paged)
 
 ### Removed

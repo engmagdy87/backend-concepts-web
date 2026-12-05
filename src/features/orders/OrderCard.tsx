@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import type { Order } from '@/api/accountTypes'
+import type { Order } from '@/api/schema'
 import { OrderStatusBadge } from '@/features/orders/OrderStatusBadge'
 import { formatDateTime, formatPrice } from '@/lib/format'
 
