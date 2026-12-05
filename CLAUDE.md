@@ -17,17 +17,18 @@ Follow the shared workflow guide: https://github.com/engmagdy87/backend-concepts
 
 `chapter-<name>`, once per finished chapter, on the commit that finishes it (annotated tag + GitHub Release; see the workflow guide). Never `v1.0.0`, never move an old tag. Chapters (from `docs/PLAN.md`):
 
-| Chapter              | Tag                  | Status              |
-| -------------------- | -------------------- | ------------------- |
-| 0. Setup             | `chapter-setup`      | Released 2026-12-02 |
-| 1. API client        | `chapter-api-client` | Released 2026-12-02 |
-| 2. Catalog           | `chapter-catalog`    | Released 2026-12-02 |
-| 3. Auth              | `chapter-auth`       | Released 2026-12-03 |
-| 4. Cart              | `chapter-cart`       | Released 2026-12-03 |
-| 5. Checkout + orders | `chapter-checkout`   | Released 2026-12-03 |
-| 6. Live updates      | `chapter-realtime`   | Released 2026-12-03 |
-| 7. Deploy            | `chapter-deploy`     | Released 2026-12-03 |
-| 8. Admin dashboard   | `chapter-admin`      | Released 2026-12-04 |
+| Chapter              | Tag                   | Status              |
+| -------------------- | --------------------- | ------------------- |
+| 0. Setup             | `chapter-setup`       | Released 2026-12-02 |
+| 1. API client        | `chapter-api-client`  | Released 2026-12-02 |
+| 2. Catalog           | `chapter-catalog`     | Released 2026-12-02 |
+| 3. Auth              | `chapter-auth`        | Released 2026-12-03 |
+| 4. Cart              | `chapter-cart`        | Released 2026-12-03 |
+| 5. Checkout + orders | `chapter-checkout`    | Released 2026-12-03 |
+| 6. Live updates      | `chapter-realtime`    | Released 2026-12-03 |
+| 7. Deploy            | `chapter-deploy`      | Released 2026-12-03 |
+| 8. Admin dashboard   | `chapter-admin`       | Released 2026-12-04 |
+| 9. Admin users       | `chapter-admin-users` | Released 2026-12-05 |
 
 ## Facts
 
